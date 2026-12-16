@@ -661,10 +661,20 @@ def get_research():
         except Exception:
             pass
 
+    summary_10y = None
+    summary_10y_file = os.path.join(config.DATA_DIR, "backtest_10y_summary.json")
+    if os.path.exists(summary_10y_file):
+        try:
+            with open(summary_10y_file, "r", encoding="utf-8") as f:
+                summary_10y = json.load(f)
+        except Exception:
+            pass
+
     return {
         "playbook": playbook,
         "shadow_replay": shadow_rows,
         "summary_7y": summary_7y,
+        "summary_10y": summary_10y,
         "sim_ready": sim_data is not None,
         "sim_default": sim_data,
     }

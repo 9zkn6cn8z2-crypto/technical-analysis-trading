@@ -446,14 +446,10 @@ def personal_check(payload: PersonalCheckPayload):
 
 
 def _load_0050_close_map() -> dict:
-    if not os.path.exists(config.STATIC_DB_FILE):
+    df_m = _get_0050_df()
+    if df_m is None or df_m.empty:
         return {}
     try:
-        with open(config.STATIC_DB_FILE, "rb") as f:
-            db = pickle.load(f)
-        df_m = db.get(config.MARKET_TICKER)
-        if df_m is None or df_m.empty:
-            return {}
         return {str(idx)[:10]: float(row["Close"]) for idx, row in df_m.iterrows()}
     except Exception:
         return {}

@@ -25,6 +25,18 @@ _MEM_CACHE: Dict[str, Any] = {"mtime": 0.0, "signals": None}
 
 def _build_or_load_signal_cache() -> List[dict]:
     if not os.path.exists(config.STATIC_DB_FILE):
+        if _MEM_CACHE["signals"] is not None:
+            return _MEM_CACHE["signals"]
+        if os.path.exists(SIM_CACHE_FILE):
+            try:
+                with open(SIM_CACHE_FILE, "rb") as f:
+                    cached = pickle.load(f)
+                if isinstance(cached, dict) and isinstance(cached.get("signals"), list):
+                    _MEM_CACHE["mtime"] = float(cached.get("mtime") or 0.0)
+                    _MEM_CACHE["signals"] = cached["signals"]
+                    return cached["signals"]
+            except Exception:
+                pass
         return []
     db_mtime = os.path.getmtime(config.STATIC_DB_FILE)
 

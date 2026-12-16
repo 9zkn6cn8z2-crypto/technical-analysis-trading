@@ -164,8 +164,14 @@ def build_or_load_signals():
             if ds < EVAL_START:
                 continue
             c_i = float(closes[i])
-            if c_i <= float(opens[i]) or c_i <= float(ma60s[i]) or c_i <= float(ma20s[i]) or float(vols[i]) < 0.8 * float(vma5s[i]):
+            y_c_i = float(closes[i - 1])
+            h_i = float(highs[i])
+            if c_i <= float(ma60s[i]) or c_i <= float(ma20s[i]):
                 continue
+            is_lu_i = ((h_i - c_i) / c_i < 0.001) and (c_i >= y_c_i * 1.085)
+            if not is_lu_i:
+                if c_i <= float(opens[i]) or float(vols[i]) < 0.8 * float(vma5s[i]):
+                    continue
             tv20_i = float(vma20s[i]) * c_i
             day_tv_i = float(vols[i]) * c_i
             if tv20_i < FLOOR_TURNOVER:

@@ -166,10 +166,55 @@ def logout(response: Response):
     return {"ok": True, "is_admin": False}
 
 
+_CLOUD_0050_CACHE = {"ts": 0.0, "df": None}
+
+
+def _get_0050_df():
+    if os.path.exists(config.STATIC_DB_FILE):
+        try:
+            with open(config.STATIC_DB_FILE, "rb") as f:
+                db = pickle.load(f)
+            df_m = db.get(config.MARKET_TICKER)
+            if df_m is not None and not df_m.empty:
+                return df_m
+        except Exception:
+            pass
+    now_t = time.monotonic()
+    if _CLOUD_0050_CACHE["df"] is not None and (now_t - _CLOUD_0050_CACHE["ts"]) < 600:
+        return _CLOUD_0050_CACHE["df"]
+    try:
+        df_m = get_stock_data(config.MARKET_TICKER)
+        if df_m is not None and not df_m.empty:
+            _CLOUD_0050_CACHE["df"] = df_m
+            _CLOUD_0050_CACHE["ts"] = now_t
+            return df_m
+    except Exception:
+        pass
+    return _CLOUD_0050_CACHE["df"]
+
+
 @app.get("/api/overview")
 def get_overview(request: Request):
     mctx = _get_market_regime_context()
     rt = load_runtime_control()
+    df_m = _get_0050_df()
+    if mctx.get("regime") == "UNKNOWN" and df_m is not None and len(df_m) >= config.MARKET_FILTER_MA:
+        try:
+            c_m = float(df_m["Close"].iloc[-1])
+            ma20_m = float(df_m["Close"].rolling(20).mean().iloc[-1])
+            ma60_m = float(df_m["Close"].rolling(config.MARKET_FILTER_MA).mean().iloc[-1])
+            if c_m >= ma60_m:
+                regime = "BULL"
+                desc = f"🟢 多頭軌道 (0050 ${c_m:.2f} >= 60MA ${ma60_m:.2f}，S1~S4 全開)"
+            elif c_m >= ma20_m:
+                regime = "REBOUND"
+                desc = f"🟡 反彈軌道 (20MA ${ma20_m:.2f} <= 0050 ${c_m:.2f} < 60MA ${ma60_m:.2f}，僅開放 S2/S3，S1/S4 負 EV 排除)"
+            else:
+                regime = "BEAR"
+                desc = f"🔴 空頭警戒 (0050 ${c_m:.2f} < 20MA ${ma20_m:.2f} 且 < 60MA ${ma60_m:.2f}，系統風控全面停火靜音)"
+            mctx = {"regime": regime, "close": c_m, "ma20": ma20_m, "ma60": ma60_m, "desc": desc}
+        except Exception:
+            pass
 
     watchlist = {}
     wl_mtime = ""
@@ -202,19 +247,6 @@ def get_overview(request: Request):
 
     # 0050 近 360 日 K 線 + 量能 + 5/10/20/60/120MA（雲端無靜態庫時自動退回 yfinance）
     series_0050 = []
-    df_m = None
-    if os.path.exists(config.STATIC_DB_FILE):
-        try:
-            with open(config.STATIC_DB_FILE, "rb") as f:
-                db = pickle.load(f)
-            df_m = db.get(config.MARKET_TICKER)
-        except Exception:
-            df_m = None
-    if df_m is None or df_m.empty:
-        try:
-            df_m = get_stock_data(config.MARKET_TICKER, days=550)
-        except Exception:
-            df_m = None
     if df_m is not None and not df_m.empty:
         try:
             df_m = df_m.copy()

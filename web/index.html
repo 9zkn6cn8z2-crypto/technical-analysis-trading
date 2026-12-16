@@ -302,16 +302,18 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h3 class="text-base font-bold text-slate-900">🌍 0050 三大市場氣象：4 策略單筆淨期望值對比</h3>
-              <p id="regime-chart-sub" class="text-xs text-slate-500">可切換「11年動態 (含FinMind下市櫃) / 10年 / 7年 / 5年 / 180日」與不同大盤氣象</p>
+              <p id="regime-chart-sub" class="text-xs text-slate-500">可切換全期／10年／5年／180日或指定單一年份，並對比不同大盤氣象（紅漲綠跌）</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <div class="flex flex-wrap gap-1 bg-slate-100 p-0.5 rounded-full" id="regime-period-pills">
-                <button onclick="switchRegimePeriod('full')" data-p="full" class="filter-pill active px-2.5 py-1 rounded-full text-xs font-semibold">11年動態</button>
-                <button onclick="switchRegimePeriod('10y')" data-p="10y" class="filter-pill px-2.5 py-1 rounded-full text-xs font-semibold text-slate-600">10年</button>
-                <button onclick="switchRegimePeriod('7y')" data-p="7y" class="filter-pill px-2.5 py-1 rounded-full text-xs font-semibold text-slate-600">7年(1.5億)</button>
-                <button onclick="switchRegimePeriod('5y')" data-p="5y" class="filter-pill px-2.5 py-1 rounded-full text-xs font-semibold text-slate-600">5年</button>
-                <button onclick="switchRegimePeriod('180d')" data-p="180d" class="filter-pill px-2.5 py-1 rounded-full text-xs font-semibold text-slate-600">180日</button>
+                <button onclick="switchRegimePeriod('full')" data-p="full" id="btn-period-full" class="filter-pill active px-2.5 py-1 rounded-full text-xs font-semibold">完整實證 (2015~)</button>
+                <button onclick="switchRegimePeriod('10y')" data-p="10y" class="filter-pill px-2.5 py-1 rounded-full text-xs font-semibold text-slate-600">近 10 年</button>
+                <button onclick="switchRegimePeriod('5y')" data-p="5y" class="filter-pill px-2.5 py-1 rounded-full text-xs font-semibold text-slate-600">近 5 年</button>
+                <button onclick="switchRegimePeriod('180d')" data-p="180d" class="filter-pill px-2.5 py-1 rounded-full text-xs font-semibold text-slate-600">近 180 日</button>
               </div>
+              <select id="regime-year-select" onchange="switchRegimeYear(this.value)" class="px-2.5 py-1 rounded-full text-xs font-semibold border border-slate-200 bg-white text-slate-700">
+                <option value="ALL">📅 全部年份</option>
+              </select>
               <div class="flex gap-1" id="regime-switch-pills">
                 <button onclick="switchRegimeChart('BULL')" data-r="BULL" class="filter-pill active px-2.5 py-1 rounded-full text-xs font-semibold border border-slate-200 bg-white">🟢 季線上多頭</button>
                 <button onclick="switchRegimeChart('REBOUND')" data-r="REBOUND" class="filter-pill px-2.5 py-1 rounded-full text-xs font-semibold border border-slate-200 bg-white">🟡 月~季反彈</button>
@@ -938,7 +940,7 @@
   </div>
 
   <script>
-    let STATE = { is_admin: false, watchlist: [], quotes: {}, overview: null, stratFilter: 'ALL', research: null, currentRegimeChart: 'BULL', currentRegimePeriod: 'full' };
+    let STATE = { is_admin: false, watchlist: [], quotes: {}, overview: null, stratFilter: 'ALL', research: null, currentRegimeChart: 'BULL', currentRegimePeriod: 'full', currentRegimeYear: 'ALL' };
     let chartRebound = null, chartEquity = null, chartWhatIfEq = null;
 
     document.addEventListener('keydown', e => {
@@ -1330,6 +1332,21 @@
       const res = await fetch('/api/research?t=' + Date.now());
       STATE.research = await res.json();
       const r = STATE.research;
+      if (r.summary_10y?.period) {
+        const parts = r.summary_10y.period.split('~').map(s => s.trim());
+        if (parts.length === 2) {
+          const d0 = new Date(parts[0]), d1 = new Date(parts[1]);
+          const yrs = ((d1 - d0) / (365.25 * 86400 * 1000)).toFixed(1).replace(/\.0$/, '');
+          const btnFull = document.getElementById('btn-period-full');
+          if (btnFull) btnFull.textContent = `${yrs}年完整 (${parts[0].slice(0,4)}~${parts[1].slice(0,4)})`;
+        }
+        const yrSel = document.getElementById('regime-year-select');
+        const yrsList = Object.keys(r.summary_10y.by_year || {}).sort().reverse();
+        if (yrSel && yrsList.length) {
+          yrSel.innerHTML = '<option value="ALL">📅 依上方期間</option>' + yrsList.map(y => `<option value="${y}">${y} 年</option>`).join('');
+          yrSel.value = STATE.currentRegimeYear || 'ALL';
+        }
+      }
       selectPlaybook('S1');
       renderShadowReplay(r.shadow_replay || []);
       if (r.sim_default || r.summary_7y) {
@@ -1408,7 +1425,20 @@
 
     function switchRegimePeriod(period) {
       STATE.currentRegimePeriod = period;
+      STATE.currentRegimeYear = 'ALL';
+      const yrSel = document.getElementById('regime-year-select');
+      if (yrSel) yrSel.value = 'ALL';
       document.querySelectorAll('#regime-period-pills .filter-pill').forEach(b => b.classList.toggle('active', b.dataset.p === period));
+      switchRegimeChart(STATE.currentRegimeChart || 'BULL');
+    }
+
+    function switchRegimeYear(year) {
+      STATE.currentRegimeYear = year || 'ALL';
+      if (STATE.currentRegimeYear !== 'ALL') {
+        document.querySelectorAll('#regime-period-pills .filter-pill').forEach(b => b.classList.remove('active'));
+      } else {
+        document.querySelectorAll('#regime-period-pills .filter-pill').forEach(b => b.classList.toggle('active', b.dataset.p === (STATE.currentRegimePeriod || 'full')));
+      }
       switchRegimeChart(STATE.currentRegimeChart || 'BULL');
     }
 
@@ -1416,20 +1446,21 @@
       STATE.currentRegimeChart = reg;
       document.querySelectorAll('#regime-switch-pills .filter-pill').forEach(b => b.classList.toggle('active', b.dataset.r === reg));
       const period = STATE.currentRegimePeriod || 'full';
+      const selYr = STATE.currentRegimeYear || 'ALL';
       const s10 = STATE.research?.summary_10y;
-      const s7 = STATE.research?.summary_7y;
       let regData = null;
       let labelTxt = '單筆淨期望值 (%)';
       let periodBadge = '';
-      if ((period === 'full' || period === '10y' || period === '5y') && s10?.by_horizon?.[period]?.[reg]) {
+      if (selYr !== 'ALL' && s10?.by_year?.[selYr]?.[reg]) {
+        regData = s10.by_year[selYr][reg];
+        labelTxt = `${selYr} 年 單筆淨期望值 (%)`;
+        periodBadge = `<span class="text-[11px] font-semibold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-full">📆 ${selYr} 單一年度實測｜T-1 平滑前20% (60日均)</span>`;
+      } else if ((period === 'full' || period === '10y' || period === '5y') && s10?.by_horizon?.[period]?.[reg]) {
         regData = s10.by_horizon[period][reg];
-        const tag = period === 'full' ? `11.5年動態 (${s10.period})` : (period === '10y' ? '近10年動態' : '近5年動態');
+        const fullLbl = document.getElementById('btn-period-full')?.textContent || `全期 (${s10.period})`;
+        const tag = period === 'full' ? fullLbl : (period === '10y' ? '近10年動態' : '近5年動態');
         labelTxt = `${tag} 單筆淨期望值 (%)`;
-        periodBadge = `<span class="text-[11px] font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full">🏛️ ${tag}｜平滑前20% (60日均)・含${s10.delisted_count||0}檔下市櫃</span>`;
-      } else if (period === '7y' && s7?.by_regime?.[reg]) {
-        regData = s7.by_regime[reg];
-        labelTxt = '7年單筆淨期望值 (%)';
-        periodBadge = `<span class="text-[11px] font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full">🏛️ 7年實測 (${s7.period}｜固定1.5億)</span>`;
+        periodBadge = `<span class="text-[11px] font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full">🏛️ ${tag}｜T-1 平滑前20% (60日均)・含${s10.delisted_count||0}檔下市櫃</span>`;
       } else {
         regData = STATE.research?.sim_default?.by_regime?.[reg];
         labelTxt = '近180日單筆淨期望值 (%)';
@@ -1438,7 +1469,7 @@
       if (!regData) return;
       const sids = ['S1', 'S2', 'S3', 'S4'];
       const vals = sids.map(k => regData[k]?.avg_ev || 0);
-      const colors = vals.map(v => v >= 0 ? '#10B981' : '#EF4444');
+      const colors = vals.map(v => v >= 0 ? '#EF4444' : '#10B981');
       const ctx = document.getElementById('chart-rebound-ev');
       if (chartRebound) chartRebound.destroy();
       chartRebound = new Chart(ctx, {
@@ -1726,7 +1757,7 @@
         type: 'bar',
         data: {
           labels: gStats.map(x => x.g),
-          datasets: [{ label: '單筆平均 EV (%)', data: gStats.map(x => x.ev), backgroundColor: gStats.map(x => x.ev >= 0 ? '#10B981' : '#EF4444'), borderRadius: 8 }]
+          datasets: [{ label: '單筆平均 EV (%)', data: gStats.map(x => x.ev), backgroundColor: gStats.map(x => x.ev >= 0 ? '#EF4444' : '#10B981'), borderRadius: 8 }]
         },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { ticks: { callback: v => v + '%' } } } }
       });

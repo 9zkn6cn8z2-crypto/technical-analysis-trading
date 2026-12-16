@@ -1,0 +1,15 @@
+pandas>=2.0.0
+numpy>=1.24.0
+yfinance>=0.2.40
+requests>=2.31.0
+matplotlib>=3.8.0
+scipy>=1.11.0
+schedule>=1.2.0
+line-bot-sdk>=3.5.0
+google-genai>=1.0.0
+Pillow>=10.0.0
+shioaji>=1.2.0
+streamlit>=1.35.0
+plotly>=5.20.0
+fastapi>=0.110.0
+uvicorn>=0.30.0

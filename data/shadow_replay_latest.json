@@ -1,0 +1,162 @@
+[
+  {
+    "date": "2026-11-27",
+    "regime": "BEAR",
+    "c0050": 92.4,
+    "stock_count": 0,
+    "gt": 0,
+    "live": 0,
+    "missed": 0,
+    "extra": 0,
+    "lu_pm": "0/0",
+    "signals_detail": [],
+    "lu_hit_list": [],
+    "lu_miss_list": []
+  },
+  {
+    "date": "2026-11-30",
+    "regime": "REBOUND",
+    "c0050": 96.9,
+    "stock_count": 1,
+    "gt": 2,
+    "live": 2,
+    "missed": 0,
+    "extra": 0,
+    "lu_pm": "1/1",
+    "signals_detail": [
+      "2618 2618.TW (S2+S3, +9.9%)"
+    ],
+    "lu_hit_list": [
+      "2618 2618.TW"
+    ],
+    "lu_miss_list": []
+  },
+  {
+    "date": "2026-12-01",
+    "regime": "REBOUND",
+    "c0050": 97.9,
+    "stock_count": 1,
+    "gt": 1,
+    "live": 1,
+    "missed": 0,
+    "extra": 0,
+    "lu_pm": "0/0",
+    "signals_detail": [
+      "2453 2453.TW (S3, +6.6%)"
+    ],
+    "lu_hit_list": [
+      "2453 2453.TW"
+    ],
+    "lu_miss_list": []
+  },
+  {
+    "date": "2026-12-02",
+    "regime": "REBOUND",
+    "c0050": 97.3,
+    "stock_count": 1,
+    "gt": 1,
+    "live": 1,
+    "missed": 0,
+    "extra": 0,
+    "lu_pm": "1/1",
+    "signals_detail": [
+      "8415 8415.TWO (S2, +10.0%)"
+    ],
+    "lu_hit_list": [
+      "8415 8415.TWO"
+    ],
+    "lu_miss_list": []
+  },
+  {
+    "date": "2026-12-03",
+    "regime": "REBOUND",
+    "c0050": 99.2,
+    "stock_count": 1,
+    "gt": 1,
+    "live": 1,
+    "missed": 0,
+    "extra": 0,
+    "lu_pm": "1/1",
+    "signals_detail": [
+      "6690 6690.TWO (S2, +9.9%)"
+    ],
+    "lu_hit_list": [
+      "6690 6690.TWO"
+    ],
+    "lu_miss_list": []
+  },
+  {
+    "date": "2026-12-04",
+    "regime": "REBOUND",
+    "c0050": 96.4,
+    "stock_count": 1,
+    "gt": 2,
+    "live": 2,
+    "missed": 0,
+    "extra": 0,
+    "lu_pm": "0/0",
+    "signals_detail": [
+      "2480 2480.TW (S2+S3, +6.7%)"
+    ],
+    "lu_hit_list": [
+      "2480 2480.TW"
+    ],
+    "lu_miss_list": []
+  },
+  {
+    "date": "2026-12-07",
+    "regime": "BEAR",
+    "c0050": 91.65,
+    "stock_count": 0,
+    "gt": 0,
+    "live": 0,
+    "missed": 0,
+    "extra": 0,
+    "lu_pm": "0/0",
+    "signals_detail": [],
+    "lu_hit_list": [],
+    "lu_miss_list": []
+  },
+  {
+    "date": "2026-12-08",
+    "regime": "BEAR",
+    "c0050": 91.3,
+    "stock_count": 0,
+    "gt": 0,
+    "live": 0,
+    "missed": 0,
+    "extra": 0,
+    "lu_pm": "0/0",
+    "signals_detail": [],
+    "lu_hit_list": [],
+    "lu_miss_list": []
+  },
+  {
+    "date": "2026-12-09",
+    "regime": "BEAR",
+    "c0050": 90.45,
+    "stock_count": 0,
+    "gt": 0,
+    "live": 0,
+    "missed": 0,
+    "extra": 0,
+    "lu_pm": "0/0",
+    "signals_detail": [],
+    "lu_hit_list": [],
+    "lu_miss_list": []
+  },
+  {
+    "date": "2026-12-11",
+    "regime": "BEAR",
+    "c0050": 86.15,
+    "stock_count": 0,
+    "gt": 0,
+    "live": 0,
+    "missed": 0,
+    "extra": 0,
+    "lu_pm": "0/0",
+    "signals_detail": [],
+    "lu_hit_list": [],
+    "lu_miss_list": []
+  }
+]

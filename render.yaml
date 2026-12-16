@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: tw-quant-dashboard
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements-web.txt
+    startCommand: uvicorn web_app:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: DASHBOARD_ADMIN_PIN
+        sync: false

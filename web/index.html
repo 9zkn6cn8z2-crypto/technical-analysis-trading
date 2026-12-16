@@ -1,0 +1,2198 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>台股量化程式交易戰情室 | S1~S4</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(circle at 8% 12%, rgba(219, 234, 254, 0.75) 0%, transparent 38%),
+        radial-gradient(circle at 92% 18%, rgba(252, 231, 243, 0.65) 0%, transparent 36%),
+        radial-gradient(circle at 80% 85%, rgba(209, 250, 229, 0.55) 0%, transparent 40%),
+        #F8FAFC;
+      color: #0F172A;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid #E2E8F0;
+      border-radius: 16px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .nav-pill {
+      transition: all 0.15s ease;
+    }
+    .nav-pill.active {
+      background-color: #0F172A;
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.15);
+    }
+    .filter-pill.active {
+      background-color: #0F172A;
+      color: #FFFFFF;
+      border-color: #0F172A;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased relative overflow-x-hidden">
+  <!-- Subtle Cute Floating Stickers in Background -->
+  <img src="/assets/stickers/coin.png" alt="" class="hidden xl:block fixed top-24 left-4 w-16 h-16 opacity-20 pointer-events-none select-none rotate-[-12deg]" />
+  <img src="/assets/stickers/brain.png" alt="" class="hidden xl:block fixed bottom-16 left-6 w-16 h-16 opacity-20 pointer-events-none select-none rotate-[10deg]" />
+  <img src="/assets/stickers/bullseye.png" alt="" class="hidden xl:block fixed top-28 right-5 w-16 h-16 opacity-20 pointer-events-none select-none rotate-[12deg]" />
+  <img src="/assets/stickers/chart-increasing.png" alt="" class="hidden xl:block fixed bottom-14 right-6 w-16 h-16 opacity-20 pointer-events-none select-none rotate-[-8deg]" />
+  <!-- Top Bar -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <img src="/assets/combo-chart.svg" alt="Logo" class="w-8 h-8" />
+        <div>
+          <div class="font-bold text-slate-900 tracking-tight leading-tight">台股量化戰情室</div>
+          <div class="text-xs text-slate-500">S1~S4 多策略共振 × 0050 動態三段式濾網</div>
+        </div>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
+        <button onclick="switchTab('overview')" id="nav-overview" class="nav-pill active px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900">今日總覽</button>
+        <button onclick="switchTab('research')" id="nav-research" class="nav-pill px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900">回測與策略實證</button>
+        <button onclick="switchTab('portfolio')" id="nav-portfolio" class="nav-pill px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900">持倉與個股健檢</button>
+        <button onclick="switchTab('perf')" id="nav-perf" class="nav-pill px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900">實盤績效</button>
+        <button onclick="switchTab('audit')" id="nav-audit" class="nav-pill px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900">日誌與系統控制</button>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button onclick="openGuideModal('start')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">
+          📖 使用說明
+        </button>
+        <span id="role-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+          👀 Viewer 唯讀
+        </span>
+        <button id="auth-btn" onclick="openAuthModal()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 transition">
+          Admin 登入
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile nav -->
+    <div class="md:hidden flex overflow-x-auto gap-1.5 px-4 pb-2.5">
+      <button onclick="switchTab('overview')" id="mnav-overview" class="nav-pill active whitespace-nowrap px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600">今日總覽</button>
+      <button onclick="switchTab('research')" id="mnav-research" class="nav-pill whitespace-nowrap px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600">回測實證</button>
+      <button onclick="switchTab('portfolio')" id="mnav-portfolio" class="nav-pill whitespace-nowrap px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600">持倉健檢</button>
+      <button onclick="switchTab('perf')" id="mnav-perf" class="nav-pill whitespace-nowrap px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600">實盤績效</button>
+      <button onclick="switchTab('audit')" id="mnav-audit" class="nav-pill whitespace-nowrap px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600">日誌控制</button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- ==================== TAB 1: OVERVIEW ==================== -->
+    <section id="tab-overview" class="space-y-6">
+      <!-- Hero Decision Card + MA Thermometer -->
+      <div class="card p-6 relative overflow-hidden">
+        <img src="/assets/stickers/coin.png" alt="" class="hidden sm:block absolute -right-3 -bottom-3 w-24 h-24 opacity-10 pointer-events-none select-none" />
+        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div class="flex items-start gap-4">
+            <img id="hero-icon" src="/assets/stickers/hamster.png" alt="Mascot" class="w-16 h-16 shrink-0 drop-shadow-sm" />
+            <div>
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <span id="hero-pill" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">載入中...</span>
+                <span id="hero-mode-pill" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700">模式：MANUAL</span>
+              </div>
+              <h1 id="hero-title" class="text-xl font-bold text-slate-900">正在同步今日市場氣象...</h1>
+              <p id="hero-subtitle" class="text-sm text-slate-600 mt-1"></p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="fetchLiveQuotes()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 transition shadow-sm">
+              <span>⚡ 查詢即時報價 (MIS)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 距離均線解鎖溫度計 -->
+        <div class="mt-5 pt-4 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-3 rounded-xl bg-amber-50/60 border border-amber-100">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-700 mb-1.5">
+              <span>🌡️ 距離站回 20MA 月線（解鎖 S2 / S3 反彈）</span>
+              <span id="thermo-20-txt" class="tabular-nums text-amber-700">--</span>
+            </div>
+            <div class="w-full h-2.5 bg-white rounded-full overflow-hidden border border-amber-200">
+              <div id="thermo-20-bar" class="h-full bg-gradient-to-r from-amber-400 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-100">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-700 mb-1.5">
+              <span>🚀 距離站上 60MA 季線（S1 ~ S4 全策略解鎖）</span>
+              <span id="thermo-60-txt" class="tabular-nums text-emerald-700">--</span>
+            </div>
+            <div class="w-full h-2.5 bg-white rounded-full overflow-hidden border border-emerald-200">
+              <div id="thermo-60-bar" class="h-full bg-gradient-to-r from-blue-400 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Grid -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="card p-4">
+          <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>0050 最新收盤</span>
+            <img src="/assets/activity.svg" class="w-4 h-4 opacity-60" />
+          </div>
+          <div id="kpi-0050" class="text-2xl font-bold text-slate-900 mt-2 tabular-nums">--</div>
+          <div id="kpi-0050-sub" class="text-xs text-slate-500 mt-1 tabular-nums">--</div>
+        </div>
+        <div class="card p-4">
+          <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>20MA 月線 / 60MA 季線</span>
+            <img src="/assets/bar-chart-2.svg" class="w-4 h-4 opacity-60" />
+          </div>
+          <div id="kpi-mas" class="text-2xl font-bold text-slate-900 mt-2 tabular-nums">--</div>
+          <div id="kpi-mas-sub" class="text-xs text-slate-500 mt-1">三段式濾網動態基準</div>
+        </div>
+        <div onclick="scrollToWatchlist()" class="card p-4 cursor-pointer hover:border-slate-400 hover:shadow-md transition group">
+          <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>今日候選觀察名單</span>
+            <span class="text-[11px] text-blue-600 group-hover:underline">跳至名單 ↓</span>
+          </div>
+          <div id="kpi-wl" class="text-2xl font-bold text-slate-900 mt-2 tabular-nums">--</div>
+          <div id="kpi-wl-sub" class="text-xs text-slate-500 mt-1">--</div>
+        </div>
+        <div onclick="switchTab('portfolio')" class="card p-4 cursor-pointer hover:border-slate-400 hover:shadow-md transition group">
+          <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>系統持有中 / 已結算</span>
+            <span class="text-[11px] text-blue-600 group-hover:underline">查看持倉 →</span>
+          </div>
+          <div id="kpi-pos" class="text-2xl font-bold text-slate-900 mt-2 tabular-nums">--</div>
+          <div class="text-xs text-slate-500 mt-1">嚴守 5% 停損與 0.4% 稅費</div>
+        </div>
+      </div>
+
+      <!-- 0050 Candlestick + Volume + 5/10/20/60/120MA (Zoomable Plotly) -->
+      <div class="card p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">0050.TW K 線結構與量能（可滾輪縮放 / 拖曳平移）</h2>
+            <p class="text-xs text-slate-500">含紅漲綠跌 K 棒、成交量副圖、5MA(藍) / 10MA(紫) / 20MA(橘) / 60MA(綠) / 120MA(灰)</p>
+          </div>
+          <div class="flex items-center gap-1.5" id="zoom-0050-btns">
+            <button onclick="zoom0050(60)" data-d="60" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-900 text-white">近60日</button>
+            <button onclick="zoom0050(120)" data-d="120" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700">近120日</button>
+            <button onclick="zoom0050(0)" data-d="0" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700">全部走勢</button>
+            <span id="live-0050-badge" class="hidden text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 tabular-nums"></span>
+          </div>
+        </div>
+        <div id="chart-0050" class="w-full h-[420px]"></div>
+      </div>
+
+      <!-- Split View: Watchlist + Instant Diagnosis Drawer -->
+      <div id="watchlist-section" class="grid grid-cols-1 lg:grid-cols-12 gap-6 scroll-mt-20">
+        <!-- Left: Watchlist -->
+        <div class="lg:col-span-7 card p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">今日盤前／盤中精選觀察名單</h2>
+              <p class="text-xs text-slate-500">點擊任一檔股票，右側立即展開方案 B 分層 K 線圖與 AI 評分</p>
+            </div>
+            <input id="wl-search" oninput="renderWatchlist()" type="text" placeholder="搜尋代號或股名..." class="px-3 py-1.5 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-900 w-full sm:w-44" />
+          </div>
+
+          <!-- Strategy Filter Pills -->
+          <div class="flex flex-wrap gap-1.5" id="wl-filter-pills">
+            <button onclick="setStratFilter('ALL')" data-f="ALL" class="filter-pill active px-3 py-1 rounded-full text-xs font-semibold border border-slate-200 bg-white text-slate-600">全部</button>
+            <button onclick="setStratFilter('RESONANCE')" data-f="RESONANCE" class="filter-pill px-3 py-1 rounded-full text-xs font-semibold border border-slate-200 bg-white text-slate-600">🔥 多重共振</button>
+            <button onclick="setStratFilter('S1')" data-f="S1" class="filter-pill px-3 py-1 rounded-full text-xs font-semibold border border-slate-200 bg-white text-slate-600">S1 拉回</button>
+            <button onclick="setStratFilter('S2')" data-f="S2" class="filter-pill px-3 py-1 rounded-full text-xs font-semibold border border-slate-200 bg-white text-slate-600">S2 創高</button>
+            <button onclick="setStratFilter('S3')" data-f="S3" class="filter-pill px-3 py-1 rounded-full text-xs font-semibold border border-slate-200 bg-white text-slate-600">S3 箱體</button>
+            <button onclick="setStratFilter('S4')" data-f="S4" class="filter-pill px-3 py-1 rounded-full text-xs font-semibold border border-slate-200 bg-white text-slate-600">S4 母子</button>
+          </div>
+
+          <div class="overflow-x-auto max-h-[520px] overflow-y-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="sticky top-0 bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500">
+                <tr>
+                  <th class="py-2.5 px-3">標的</th>
+                  <th class="py-2.5 px-2">策略</th>
+                  <th class="py-2.5 px-2 text-right">基準價</th>
+                  <th class="py-2.5 px-2 text-right">漲停 / 停損</th>
+                  <th class="py-2.5 px-2 text-right">即時漲幅</th>
+                </tr>
+              </thead>
+              <tbody id="watchlist-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Right: Instant Chart & AI Diagnosis -->
+        <div class="lg:col-span-5 card p-5 flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <img src="/assets/stickers/crystal-ball.png" class="w-6 h-6" />
+              <div>
+                <h2 class="text-base font-bold text-slate-900">即時 K 線診斷與 AI 交叉驗證</h2>
+                <p id="diag-sub" class="text-xs text-slate-500">點選左側觀察股，或手動輸入任一代號查詢</p>
+              </div>
+            </div>
+          </div>
+          <div class="flex gap-2 mb-4">
+            <input id="diag-input" type="text" placeholder="輸入代號如 1476、2330" class="flex-1 px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-900" onkeydown="if(event.key==='Enter') diagnoseTicker(this.value)" />
+            <button onclick="diagnoseTicker(document.getElementById('diag-input').value)" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 transition">診斷</button>
+          </div>
+          <div id="diag-body" class="flex-1 flex flex-col items-center justify-center text-center py-8 text-slate-400 text-sm border border-dashed border-slate-200 rounded-xl bg-slate-50/50">
+            <img src="/assets/stickers/baby-chick.png" class="w-12 h-12 mb-2 opacity-70" />
+            點擊左側觀察名單任一檔股票，立刻展開 K 線圖與關鍵價位！
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: RESEARCH & BACKTEST ==================== -->
+    <section id="tab-research" class="hidden space-y-6">
+      <!-- Top Banner -->
+      <div class="card p-6 relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <img src="/assets/stickers/crown.png" class="w-14 h-14 shrink-0" />
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">策略實證中心與多變數回測沙盒</h2>
+            <p class="text-sm text-slate-600">使用全市場 1,987 檔近 180 日真實 K 線＋7 年完整實證，驗證三大市場氣象與各項風控參數</p>
+          </div>
+        </div>
+        <span class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+          ✅ 近 10 日影子重播：實盤 vs 回測 100% 一致
+        </span>
+      </div>
+
+      <!-- 4 Strategy Plain-Language Cards (Live from 180-day 3-Tier) -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4" id="research-strat-cards">
+        <div class="card p-4"><div class="text-xs text-slate-400">載入策略實證數據中...</div></div>
+      </div>
+
+      <!-- Interactive S1~S4 Playbook (策略圖解百科) -->
+      <div class="card p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">📘 策略圖解百科（S1 ~ S4 Playbook）</h3>
+            <p class="text-xs text-slate-500">點選切換策略，直觀了解進場型態、停損與移動鎖利規則（參數即時讀取自 config.py）</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="playbook-pills">
+            <button onclick="selectPlaybook('S1')" data-s="S1" class="filter-pill active px-3.5 py-1.5 rounded-full text-xs font-semibold border border-slate-200 bg-white">S1 拉回淨空</button>
+            <button onclick="selectPlaybook('S2')" data-s="S2" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold border border-slate-200 bg-white">S2 絕對淨空</button>
+            <button onclick="selectPlaybook('S3')" data-s="S3" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold border border-slate-200 bg-white">S3 達瓦斯箱體</button>
+            <button onclick="selectPlaybook('S4')" data-s="S4" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold border border-slate-200 bg-white">S4 母子壓縮</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <div id="playbook-svg-box" class="lg:col-span-5 p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-center min-h-[210px]"></div>
+          <div id="playbook-detail-box" class="lg:col-span-7 space-y-3 text-sm"></div>
+        </div>
+      </div>
+
+      <!-- 3-Regime Comparison Chart + Schedule -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 card p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">🌍 0050 三大市場氣象：4 策略單筆淨期望值對比</h3>
+              <p id="regime-chart-sub" class="text-xs text-slate-500">可切換「過去 7 年 / 近 180 日」與不同大盤氣象，直接對比勝率、PF 與期望值</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="flex gap-1 bg-slate-100 p-0.5 rounded-full" id="regime-period-pills">
+                <button onclick="switchRegimePeriod('7y')" data-p="7y" class="filter-pill active px-2.5 py-1 rounded-full text-xs font-semibold">過去 7 年</button>
+                <button onclick="switchRegimePeriod('180d')" data-p="180d" class="filter-pill px-2.5 py-1 rounded-full text-xs font-semibold text-slate-600">近 180 日</button>
+              </div>
+              <div class="flex gap-1" id="regime-switch-pills">
+                <button onclick="switchRegimeChart('BULL')" data-r="BULL" class="filter-pill active px-2.5 py-1 rounded-full text-xs font-semibold border border-slate-200 bg-white">🟢 季線上多頭</button>
+                <button onclick="switchRegimeChart('REBOUND')" data-r="REBOUND" class="filter-pill px-2.5 py-1 rounded-full text-xs font-semibold border border-slate-200 bg-white">🟡 月~季反彈</button>
+                <button onclick="switchRegimeChart('BEAR')" data-r="BEAR" class="filter-pill px-2.5 py-1 rounded-full text-xs font-semibold border border-slate-200 bg-white">🔴 雙線下空頭</button>
+              </div>
+            </div>
+          </div>
+          <div class="h-60"><canvas id="chart-rebound-ev"></canvas></div>
+          <div id="regime-table-box" class="text-xs"></div>
+          <div id="regime-7y-strip" class="pt-3 border-t border-slate-100 space-y-2"></div>
+        </div>
+
+        <div class="lg:col-span-5 card p-5">
+          <h3 class="text-base font-bold text-slate-900 mb-3">⏱️ 每日全自動值班時間軸 (08:30 ~ 14:30)</h3>
+          <div class="space-y-2.5 text-sm">
+            <div class="flex items-start gap-3 p-2.5 rounded-xl bg-slate-50">
+              <span class="font-mono text-xs font-bold px-2 py-1 rounded bg-white border border-slate-200">08:30</span>
+              <div><div class="font-semibold">盤前預篩漏斗</div><div class="text-xs text-slate-500">1,987 檔除權息平盤校正 + 保留完整名單供盤中動態解鎖</div></div>
+            </div>
+            <div class="flex items-start gap-3 p-2.5 rounded-xl bg-slate-50">
+              <span class="font-mono text-xs font-bold px-2 py-1 rounded bg-white border border-slate-200">09:00</span>
+              <div><div class="font-semibold">盤中 3 秒 Tick 狙擊 (至 13:25 試搓前)</div><div class="text-xs text-slate-500">Shioaji 斷線重連 + 0050 即時氣象濾網動態切換</div></div>
+            </div>
+            <div class="flex items-start gap-3 p-2.5 rounded-xl bg-slate-50">
+              <span class="font-mono text-xs font-bold px-2 py-1 rounded bg-white border border-slate-200">13:20</span>
+              <div><div class="font-semibold">全市場快照掃描 &amp; 13:25 尾盤提醒</div><div class="text-xs text-slate-500">先還原除權息再粗篩，BEAR 空頭期靜音不推播</div></div>
+            </div>
+            <div class="flex items-start gap-3 p-2.5 rounded-xl bg-slate-50">
+              <span class="font-mono text-xs font-bold px-2 py-1 rounded bg-white border border-slate-200">13:32</span>
+              <div><div class="font-semibold">收盤定案 ➜ 13:40 結算 ➜ 14:30 更新 DB</div><div class="text-xs text-slate-500">寫入 picks_history.json 與 daily_audit_log.json 後自動結束</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Multi-Variable What-If Backtest Sandbox -->
+      <div class="card p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <img src="/assets/stickers/high-voltage.png" class="w-8 h-8" />
+            <div>
+              <h3 class="text-base font-bold text-slate-900">🧪 多變數即時回測模擬沙盒（What-If Simulator）</h3>
+              <p class="text-xs text-slate-500">自由調整停損、鎖利、出場均線與大盤濾網，毫秒級重算近 180 日全市場（1,987 檔）真實模擬績效</p>
+            </div>
+          </div>
+          <button onclick="runWhatIf()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 transition shrink-0">⚡ 立即模擬運算</button>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3 text-xs">
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">策略選擇</label>
+            <select id="wi-strat" onchange="runWhatIf()" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white">
+              <option value="ALL">S1~S4 全部</option>
+              <option value="S1">S1 拉回淨空</option>
+              <option value="S2">S2 絕對淨空</option>
+              <option value="S3">S3 達瓦斯箱體</option>
+              <option value="S4">S4 母子壓縮</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">大盤氣象濾網</label>
+            <select id="wi-filter" onchange="runWhatIf()" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white">
+              <option value="THREE_TIER">三段式動態濾網</option>
+              <option value="MA60">僅站上 60MA</option>
+              <option value="MA20">僅站上 20MA</option>
+              <option value="NONE">無濾網 (裸跑)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">硬停損 (%)</label>
+            <input id="wi-sl" type="number" value="5" min="2" max="15" step="0.5" onchange="runWhatIf()" class="w-full px-2.5 py-2 rounded-xl border border-slate-200" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">鎖利啟動 (%)</label>
+            <input id="wi-tp" type="number" value="10" min="3" max="30" step="1" onchange="runWhatIf()" class="w-full px-2.5 py-2 rounded-xl border border-slate-200" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">鎖利出場均線</label>
+            <select id="wi-ma" onchange="runWhatIf()" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white">
+              <option value="5">跌破 5MA</option>
+              <option value="10">跌破 10MA</option>
+              <option value="20">跌破 20MA</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">時間停損 (日)</label>
+            <input id="wi-tstop" type="number" value="10" min="0" max="30" step="1" onchange="runWhatIf()" class="w-full px-2.5 py-2 rounded-xl border border-slate-200" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">手續費稅 (%)</label>
+            <select id="wi-fee" onchange="runWhatIf()" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white">
+              <option value="0.4">0.4% (實盤)</option>
+              <option value="0">0% (免稅費)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-6 gap-3" id="wi-kpis"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-7 h-64"><canvas id="chart-whatif-eq"></canvas></div>
+          <div class="lg:col-span-5 overflow-x-auto max-h-64 overflow-y-auto text-xs" id="wi-trades-box"></div>
+        </div>
+      </div>
+
+      <!-- 10-Day Shadow Replay Table -->
+      <details class="card p-5" open>
+        <summary class="cursor-pointer font-bold text-base text-slate-900 flex items-center justify-between">
+          <span>🕵️ 近 10 個交易日影子重播對齊明細表（Shadow Replay：實盤 13:32 vs 事後回測）</span>
+          <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">點此收合 / 展開</span>
+        </summary>
+        <div id="shadow-replay-box" class="mt-4 overflow-x-auto text-sm"></div>
+      </details>
+    </section>
+
+    <!-- ==================== TAB 3: PORTFOLIO & PERSONAL CHECK ==================== -->
+    <section id="tab-portfolio" class="hidden space-y-6">
+      <!-- 1. System Official Auto-Tracked Positions (READ-ONLY from picks_history.json) -->
+      <div class="card p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">🛡️ 系統自動追蹤部位（官方訊號帳本，唯讀）</h2>
+            <p class="text-xs text-slate-500">由每日 13:32 收盤定案自動寫入 picks_history.json；視覺化呈現現價與硬停損／移動鎖利線之距離</p>
+          </div>
+          <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200 cursor-pointer">
+            <input id="demo-holdings-toggle" type="checkbox" onchange="renderActiveHoldings()" class="accent-slate-900" />
+            <span>👀 預覽示範持倉 (Demo)</span>
+          </label>
+        </div>
+        <div id="active-holdings-box" class="text-sm text-slate-500">載入中...</div>
+        <div id="holding-chart-panel" class="hidden p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <div id="holding-chart-title" class="text-sm font-bold text-slate-900"></div>
+            <button onclick="document.getElementById('holding-chart-panel').classList.add('hidden')" class="text-xs px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-slate-900">✕ 收合線圖</button>
+          </div>
+          <div id="holding-chart-canvas" class="w-full h-[300px] bg-white rounded-xl border border-slate-200"></div>
+        </div>
+      </div>
+
+      <!-- 2. Position Sizing / Risk Calculator (Unique tool NOT in broker apps!) -->
+      <div class="card p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <img src="/assets/stickers/coin.png" class="w-10 h-10 shrink-0" />
+            <div>
+              <h2 class="text-base font-bold text-slate-900">📏 下單前「資金與風險試算器」</h2>
+              <p class="text-xs text-slate-500">券商 App 不會幫您算的量化倉位管理：輸入總本金、分幾筆與單筆最大風險 %，自動算出建議買進股數</p>
+            </div>
+          </div>
+          <select id="ps-wl-prefill" onchange="prefillSizingFromWatchlist()" class="px-3 py-1.5 text-xs rounded-xl border border-blue-200 bg-blue-50/50 text-slate-800">
+            <option value="">✨ 從今日觀察名單帶入價位...</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 text-sm">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">總操作本金 (TWD)</label>
+            <input id="ps-capital" type="number" value="500000" step="10000" oninput="calcPositionSizing()" class="w-full px-3 py-2 rounded-xl border border-slate-200 tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">預計分幾筆 (槽位)</label>
+            <input id="ps-slots" type="number" value="5" min="1" max="20" step="1" oninput="calcPositionSizing()" class="w-full px-3 py-2 rounded-xl border border-slate-200 tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">單筆最大風險 (%)</label>
+            <input id="ps-risk-pct" type="number" value="1.0" min="0.2" max="5" step="0.1" oninput="calcPositionSizing()" class="w-full px-3 py-2 rounded-xl border border-slate-200 tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">預計買進價 ($)</label>
+            <input id="ps-entry" type="number" value="100" min="0.1" step="0.5" oninput="calcPositionSizing()" class="w-full px-3 py-2 rounded-xl border border-slate-200 tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">系統停損價 ($)</label>
+            <input id="ps-stop" type="number" value="95" min="0.1" step="0.5" oninput="calcPositionSizing()" class="w-full px-3 py-2 rounded-xl border border-slate-200 tabular-nums" />
+          </div>
+        </div>
+        <div id="ps-result" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      </div>
+
+      <!-- 3. Admin-only Personal Executed Trades Ledger (data/my_trades.json, SEPARATE from picks_history.json!) -->
+      <div id="admin-ledger-panel" class="hidden card p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">👑 Admin 專用：我的實際成交帳本（my_trades.json）</h3>
+            <p class="text-xs text-slate-500">獨立記錄您個人真實成交的部位，<b>絕不會改動或汙染系統官方自動帳本 picks_history.json</b></p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">獨立帳本隔離保護中</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="font-bold text-sm text-slate-900">📝 登記我的實際買進</div>
+            <select id="buy-wl-prefill" onchange="prefillBuyFromWatchlist()" class="w-full px-3 py-2 text-xs rounded-xl border border-blue-200 bg-white text-slate-800">
+              <option value="">✨ 從今日觀察名單快速帶入（選填）...</option>
+            </select>
+            <div class="grid grid-cols-2 gap-2.5 text-sm">
+              <input id="buy-tk" type="text" placeholder="代號 (如 1476.TW)" class="px-3 py-2 rounded-xl border border-slate-200 bg-white" />
+              <input id="buy-nm" type="text" placeholder="名稱 (留白自動查)" class="px-3 py-2 rounded-xl border border-slate-200 bg-white" />
+              <input id="buy-date" type="date" class="px-3 py-2 rounded-xl border border-slate-200 bg-white" />
+              <select id="buy-sid" class="px-3 py-2 rounded-xl border border-slate-200 bg-white">
+                <option value="S1">S1 拉回淨空</option>
+                <option value="S2">S2 絕對淨空</option>
+                <option value="S3">S3 達瓦斯箱體</option>
+                <option value="S4">S4 母子線</option>
+              </select>
+              <input id="buy-price" type="number" step="0.1" placeholder="實際買進價" class="px-3 py-2 rounded-xl border border-slate-200 bg-white" />
+              <input id="buy-shares" type="number" value="1000" step="100" placeholder="股數 (1000=1張)" class="px-3 py-2 rounded-xl border border-slate-200 bg-white" />
+              <input id="buy-sl" type="number" step="0.1" placeholder="停損價" class="px-3 py-2 rounded-xl border border-slate-200 bg-white" />
+              <input id="buy-note" type="text" placeholder="備註 (如 零股/滑價)" class="px-3 py-2 rounded-xl border border-slate-200 bg-white" />
+            </div>
+            <button onclick="submitBuy()" class="w-full py-2.5 rounded-xl text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800">寫入 my_trades.json</button>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="font-bold text-sm text-slate-900">✅ 登記我的實際賣出結算</div>
+            <select id="sell-target" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm"></select>
+            <div class="grid grid-cols-2 gap-2.5 text-sm">
+              <input id="sell-price" type="number" step="0.1" placeholder="實際賣出價" class="px-3 py-2 rounded-xl border border-slate-200 bg-white" />
+              <input id="sell-date" type="date" class="px-3 py-2 rounded-xl border border-slate-200 bg-white" />
+            </div>
+            <input id="sell-reason" type="text" value="實際賣出結算" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm" />
+            <button onclick="submitSell()" class="w-full py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700">確認結算 (自動扣 0.4% 稅費)</button>
+            <div id="my-trades-summary" class="text-xs text-slate-600 pt-2"></div>
+          </div>
+        </div>
+
+        <div id="my-trades-table" class="text-xs"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: PERFORMANCE ==================== -->
+    <section id="tab-perf" class="hidden space-y-6">
+      <div class="card p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2" id="perf-source-pills">
+          <button onclick="switchPerfSource('OFFICIAL')" data-src="OFFICIAL" class="filter-pill active px-3.5 py-1.5 rounded-full text-xs font-semibold border border-slate-200 bg-white">🏛️ 官方訊號 (picks_history.json)</button>
+          <button id="perf-src-my" onclick="switchPerfSource('MY')" data-src="MY" class="hidden filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold border border-slate-200 bg-white">💼 我的實際成交 (my_trades.json)</button>
+        </div>
+        <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200 cursor-pointer">
+          <input id="demo-perf-toggle" type="checkbox" onchange="renderPerformanceView()" class="accent-slate-900" />
+          <span>👀 套用 2026 真實歷史回測示範</span>
+        </label>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div class="card p-4"><div class="text-xs text-slate-500">已結算筆數</div><div id="perf-cnt" class="text-xl font-bold mt-1 tabular-nums">--</div></div>
+        <div class="card p-4"><div class="text-xs text-slate-500">實盤勝率</div><div id="perf-wr" class="text-xl font-bold mt-1 tabular-nums">--</div></div>
+        <div class="card p-4"><div class="text-xs text-slate-500">單筆淨 EV</div><div id="perf-ev" class="text-xl font-bold mt-1 tabular-nums">--</div></div>
+        <div class="card p-4"><div class="text-xs text-slate-500">累積單利報酬</div><div id="perf-cum" class="text-xl font-bold mt-1 tabular-nums">--</div></div>
+        <div class="card p-4"><div class="text-xs text-slate-500">獲利因子 PF</div><div id="perf-pf" class="text-xl font-bold mt-1 tabular-nums">--</div></div>
+        <div class="card p-4"><div class="text-xs text-slate-500">單筆 Alpha vs 0050</div><div id="perf-alpha" class="text-xl font-bold mt-1 tabular-nums">--</div></div>
+      </div>
+
+      <div class="card p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">📈 策略累積報酬 vs 同期 0050 大盤基準（同扣 0.4% 稅費）</h3>
+            <p class="text-xs text-slate-500">檢視策略是否真正創造超越大盤的超額報酬（Alpha）</p>
+          </div>
+          <span id="perf-demo-badge" class="hidden px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">DEMO 示範數據</span>
+        </div>
+        <div class="h-64"><canvas id="chart-equity"></canvas></div>
+      </div>
+
+      <!-- Strategy Breakdown -->
+      <div class="card p-5 space-y-4">
+        <h3 class="text-base font-bold text-slate-900">🎯 分策略表現（S1 ~ S4 / 多重共振）</h3>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-5 h-56"><canvas id="chart-perf-strat"></canvas></div>
+          <div id="perf-strat-table" class="lg:col-span-7 overflow-x-auto text-xs"></div>
+        </div>
+      </div>
+
+      <!-- Settled Trades Table with Search, Filters & Pagination -->
+      <div class="card p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <h3 class="text-base font-bold text-slate-900">📋 已結算實盤交易明細</h3>
+            <span id="perf-table-count" class="px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 tabular-nums">0 筆</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <input id="perf-search" oninput="PERF_TABLE_PAGE=1; renderPerfTable()" type="text" placeholder="搜尋代號、名稱或原因..." class="px-3 py-1.5 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-900 w-44" />
+            <select id="perf-strat-filter" onchange="PERF_TABLE_PAGE=1; renderPerfTable()" class="px-2.5 py-1.5 text-xs rounded-xl border border-slate-200 bg-white">
+              <option value="ALL">全部策略</option>
+              <option value="多重共振">多重共振</option>
+              <option value="S1">S1</option>
+              <option value="S2">S2</option>
+              <option value="S3">S3</option>
+              <option value="S4">S4</option>
+            </select>
+            <select id="perf-wl-filter" onchange="PERF_TABLE_PAGE=1; renderPerfTable()" class="px-2.5 py-1.5 text-xs rounded-xl border border-slate-200 bg-white">
+              <option value="ALL">全部結果</option>
+              <option value="WIN">僅獲利</option>
+              <option value="LOSS">僅虧損</option>
+            </select>
+          </div>
+        </div>
+        <div id="settled-table-box" class="max-h-[420px] overflow-y-auto overflow-x-auto text-sm rounded-xl border border-slate-100"></div>
+        <div id="settled-pagination" class="flex items-center justify-between text-xs text-slate-500 pt-1"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: AUDIT & ADMIN CONTROL ==================== -->
+    <section id="tab-audit" class="hidden space-y-6">
+      <!-- Schedule & System Status Card -->
+      <div class="card p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">🛰️ 自動排程與系統狀態</h2>
+            <p class="text-xs text-slate-500">即時確認 macOS launchd 排程、盤中監控進程與關鍵資料檔最後更新時間</p>
+          </div>
+          <button onclick="loadSystemStatus()" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50">🔄 刷新狀態</button>
+        </div>
+        <div id="sys-status-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-xs"></div>
+      </div>
+
+      <div class="card p-5 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">📅 每日紀律值班日誌（Daily Audit Log）</h2>
+            <p class="text-xs text-slate-500">每個交易日收盤結算與資料庫更新後自動記錄，空手亦保留風控紀律證明</p>
+          </div>
+          <div id="audit-filter-pills" class="flex flex-wrap gap-1.5">
+            <button onclick="setAuditFilter('ALL')" data-af="ALL" class="filter-pill active px-3 py-1 rounded-full text-xs font-semibold border border-slate-200 bg-white">全部</button>
+            <button onclick="setAuditFilter('BULL')" data-af="BULL" class="filter-pill px-3 py-1 rounded-full text-xs font-semibold border border-slate-200 bg-white">BULL</button>
+            <button onclick="setAuditFilter('REBOUND')" data-af="REBOUND" class="filter-pill px-3 py-1 rounded-full text-xs font-semibold border border-slate-200 bg-white">REBOUND</button>
+            <button onclick="setAuditFilter('BEAR')" data-af="BEAR" class="filter-pill px-3 py-1 rounded-full text-xs font-semibold border border-slate-200 bg-white">BEAR</button>
+            <button onclick="setAuditFilter('PICK')" data-af="PICK" class="filter-pill px-3 py-1 rounded-full text-xs font-semibold border border-slate-200 bg-white">有進場</button>
+          </div>
+        </div>
+        <div id="audit-summary-bar" class="flex flex-wrap gap-2 text-xs"></div>
+        <div id="audit-cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- Admin Control Center -->
+      <div id="admin-control-panel" class="hidden card p-6 space-y-5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">👑 Admin 即時控制中心（Kill Switch &amp; 風控開關）</h2>
+            <p class="text-xs text-slate-500">儲存後即時寫入 runtime_control.json，盤中引擎下一輪自動套用</p>
+          </div>
+          <span id="ctrl-updated" class="text-xs text-slate-400"></span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+          <label class="flex items-center justify-between p-3.5 rounded-xl border border-slate-200 cursor-pointer">
+            <div><div class="font-semibold">🛑 緊急總停火</div><div class="text-xs text-slate-500">暫停盤中買點與尾盤進場</div></div>
+            <input id="ctrl-paused" type="checkbox" class="w-5 h-5 accent-rose-600" />
+          </label>
+          <label class="flex items-center justify-between p-3.5 rounded-xl border border-slate-200 cursor-pointer">
+            <div><div class="font-semibold">🔕 LINE 推播靜音</div><div class="text-xs text-slate-500">演練時不消耗每月推播次數</div></div>
+            <input id="ctrl-mute" type="checkbox" class="w-5 h-5 accent-slate-900" />
+          </label>
+          <label class="flex items-center justify-between p-3.5 rounded-xl border border-slate-200 cursor-pointer">
+            <div><div class="font-semibold">🌍 忽略 0050 濾網</div><div class="text-xs text-slate-500">演練模式強制全策略放行</div></div>
+            <input id="ctrl-bypass" type="checkbox" class="w-5 h-5 accent-amber-600" />
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">⚡ 快漲停預警門檻 (%)</label>
+            <input id="ctrl-near" type="number" step="0.5" min="5" max="9.5" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">🛡️ 單日最大進場檔數</label>
+            <input id="ctrl-max" type="number" min="1" max="20" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">⚙️ 下單執行模式</label>
+            <select id="ctrl-mode" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+              <option value="MANUAL">MANUAL（純警報＋手動下單）</option>
+              <option value="SEMI_AUTO">SEMI_AUTO（手機確認後委託）</option>
+              <option value="SIMULATION">SIMULATION（Shioaji 模擬單）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-3">
+          <button onclick="saveControl()" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800">💾 儲存並即時套用</button>
+          <button onclick="runTests()" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 text-slate-800 hover:bg-slate-200 border border-slate-200">▶️ 執行系統健檢測試</button>
+        </div>
+        <pre id="test-output" class="hidden p-4 rounded-xl bg-slate-900 text-emerald-300 text-xs overflow-x-auto"></pre>
+      </div>
+
+      <!-- Admin Log Viewer -->
+      <div id="admin-log-viewer" class="hidden card p-6 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">📜 即時執行紀錄（Log 檢視器）</h2>
+            <p class="text-xs text-slate-500">直接查看 logs/ 下最新排程輸出（僅 Admin 可見）</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <select id="log-file-select" onchange="loadLogs()" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white"></select>
+            <select id="log-lines-select" onchange="loadLogs()" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white">
+              <option value="80">最新 80 行</option>
+              <option value="150" selected>最新 150 行</option>
+              <option value="300">最新 300 行</option>
+              <option value="500">最新 500 行</option>
+            </select>
+            <button onclick="loadLogs()" class="px-3 py-1.5 rounded-xl font-semibold border border-slate-200 bg-white hover:bg-slate-50">🔄 重新讀取</button>
+          </div>
+        </div>
+        <div id="log-meta" class="text-[11px] text-slate-400"></div>
+        <pre id="log-output" class="p-4 rounded-xl bg-slate-900 text-slate-200 text-xs leading-relaxed max-h-[380px] overflow-y-auto overflow-x-auto whitespace-pre-wrap"></pre>
+      </div>
+    </section>
+  </main>
+
+  <!-- Image Lightbox Modal -->
+  <div id="img-lightbox" onclick="closeLightbox()" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4 cursor-zoom-out">
+    <div class="relative max-w-5xl w-full" onclick="event.stopPropagation()">
+      <button onclick="closeLightbox()" class="absolute -top-10 right-0 text-white/90 hover:text-white text-sm font-semibold px-3 py-1 rounded-lg bg-white/10">✕ 關閉大圖 (ESC)</button>
+      <img id="lightbox-img" src="" alt="K線大圖" class="w-full rounded-2xl shadow-2xl border border-white/20 bg-white" />
+    </div>
+  </div>
+
+  <!-- Admin PIN Modal -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card p-6 w-full max-w-sm space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">🔐 Admin 管理員登入</h3>
+        <button onclick="closeAuthModal()" class="text-slate-400 hover:text-slate-700">✕</button>
+      </div>
+      <p class="text-xs text-slate-500">輸入環境變數 DASHBOARD_ADMIN_PIN 密碼以解鎖控制中心與帳本編輯。</p>
+      <input id="pin-input" type="password" placeholder="輸入管理員 PIN 碼" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-900" onkeydown="if(event.key==='Enter') submitLogin()" />
+      <div id="pin-error" class="hidden text-xs text-rose-600"></div>
+      <button onclick="submitLogin()" class="w-full py-2.5 rounded-xl text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800">解鎖 Admin</button>
+    </div>
+  </div>
+
+  <!-- User Guide Modal -->
+  <div id="guide-modal" onclick="closeGuideModal()" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="card w-full max-w-4xl max-h-[88vh] flex flex-col overflow-hidden bg-white shadow-2xl" onclick="event.stopPropagation()">
+      <!-- Header -->
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0 bg-slate-50/70">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">📖 戰情室完整使用說明書</h3>
+          <p class="text-xs text-slate-500 mt-0.5">寫給第一次打開本網站的親友／評審與管理員（對應專案根目錄 USER_GUIDE.md）</p>
+        </div>
+        <button onclick="closeGuideModal()" class="px-2.5 py-1 rounded-lg text-sm font-semibold text-slate-500 hover:bg-slate-200/70 hover:text-slate-900">✕ 關閉 (ESC)</button>
+      </div>
+
+      <!-- Chapter Tabs -->
+      <div id="guide-tabs" class="px-6 py-2.5 border-b border-slate-100 flex overflow-x-auto gap-1.5 shrink-0 bg-white">
+        <button onclick="switchGuideSection('start')" data-gs="start" class="filter-pill active whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border border-slate-200 bg-white">🚀 快速上手與權限</button>
+        <button onclick="switchGuideSection('pages')" data-gs="pages" class="filter-pill whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border border-slate-200 bg-white">🗺️ 五大分頁怎麼看</button>
+        <button onclick="switchGuideSection('rules')" data-gs="rules" class="filter-pill whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border border-slate-200 bg-white">🚦 交易與風控規則</button>
+        <button onclick="switchGuideSection('demo')" data-gs="demo" class="filter-pill whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border border-slate-200 bg-white">👀 示範 vs 實盤</button>
+        <button onclick="switchGuideSection('faq')" data-gs="faq" class="filter-pill whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border border-slate-200 bg-white">❓ 常見問題 FAQ</button>
+      </div>
+
+      <!-- Scrollable Body -->
+      <div class="p-6 overflow-y-auto space-y-5 text-sm text-slate-700 leading-relaxed">
+        <!-- Section: Start -->
+        <div id="guide-sec-start" class="space-y-5">
+          <div class="p-4 rounded-xl bg-blue-50/70 border border-blue-100">
+            <h4 class="font-bold text-slate-900 mb-1">💡 這套系統在做什麼？</h4>
+            <p class="text-xs sm:text-sm text-slate-700">這是一套結合 <strong>「量化策略篩選 ＋ 盤中雙通道監控 ＋ 動態大盤風控 ＋ Gemini AI 輔助診斷」</strong> 的台股戰情室。所有買賣規則都事先經過歷史回測驗證，預設為 <strong>MANUAL（純警報＋人工確認下單）</strong>，不會在未經允許下自動送出真實委託單。</p>
+          </div>
+
+          <div class="space-y-2.5">
+            <h4 class="font-bold text-slate-900">⏱️ 新手 1 分鐘看盤流程</h4>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+              <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/50">
+                <div class="font-bold text-slate-900 mb-1">1️⃣ 盤前（08:30 後）</div>
+                <p>打開「今日總覽」，先看 <strong>大盤紅黃綠燈</strong> 與 <strong>均線解鎖溫度計</strong>，確認今天允許哪些策略，再看下方觀察名單與預期漲停／停損價。</p>
+              </div>
+              <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/50">
+                <div class="font-bold text-slate-900 mb-1">2️⃣ 盤中（09:00 ~ 13:25）</div>
+                <p>想看最新股價可按「⚡ 查詢即時報價 (MIS)」。系統背景每 3 秒自動監控 Shioaji（異常自動切換 TWSE MIS）與 <code>0050</code> 動態均線位置。</p>
+              </div>
+              <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/50">
+                <div class="font-bold text-slate-900 mb-1">3️⃣ 下單前</div>
+                <p>到「持倉與個股健檢」使用 <strong>部位規模計算機</strong>，輸入總本金、預計分幾筆、單筆最大風險 % 與買進／停損價，算出「建議買進股數」。</p>
+              </div>
+              <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/50">
+                <div class="font-bold text-slate-900 mb-1">4️⃣ 盤後（13:32 ~ 14:32）</div>
+                <p>系統自動完成收盤定案、持倉結算與全市場資料庫更新，並寫入「日誌與系統控制」的每日值班日誌（空手亦保留紀錄證明紀律）。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <h4 class="font-bold text-slate-900">🔐 兩種角色權限（Viewer vs Admin）</h4>
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                  <tr><th class="py-2 px-3">功能項目</th><th class="py-2 px-3 text-center">👀 Viewer 唯讀</th><th class="py-2 px-3 text-center">👑 Admin 管理員</th></tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr><td class="py-2 px-3">今日總覽、K 線圖、觀察名單、即時報價與 AI 診斷</td><td class="py-2 px-3 text-center">✅</td><td class="py-2 px-3 text-center">✅</td></tr>
+                  <tr><td class="py-2 px-3">7 年回測實證、What-If 模擬器、10 日影子重播</td><td class="py-2 px-3 text-center">✅</td><td class="py-2 px-3 text-center">✅</td></tr>
+                  <tr><td class="py-2 px-3">官方持倉預覽、部位規模計算機、實盤績效</td><td class="py-2 px-3 text-center">✅</td><td class="py-2 px-3 text-center">✅</td></tr>
+                  <tr><td class="py-2 px-3">自動排程狀態小卡、每日紀律值班日誌</td><td class="py-2 px-3 text-center">✅</td><td class="py-2 px-3 text-center">✅</td></tr>
+                  <tr><td class="py-2 px-3">登記個人實際成交（<code>my_trades.json</code>）</td><td class="py-2 px-3 text-center">❌</td><td class="py-2 px-3 text-center">✅</td></tr>
+                  <tr><td class="py-2 px-3">緊急停火、LINE 靜音、忽略濾網等風控開關</td><td class="py-2 px-3 text-center">❌</td><td class="py-2 px-3 text-center">✅</td></tr>
+                  <tr><td class="py-2 px-3">執行回歸健檢測試、查看 <code>logs/</code> 即時執行紀錄</td><td class="py-2 px-3 text-center">❌</td><td class="py-2 px-3 text-center">✅</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section: Pages -->
+        <div id="guide-sec-pages" class="hidden space-y-3">
+          <div class="p-4 rounded-xl border border-slate-200 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="font-bold text-slate-900">1️⃣ 今日總覽</h4>
+              <button onclick="jumpFromGuide('overview')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">前往此頁 →</button>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600">看大盤紅黃綠燈與<strong>距離均線解鎖溫度計</strong>（差幾元、幾 % 站回 20MA／60MA）。KPI 數字卡可直接點擊跳轉。中間 <code>0050.TW</code> 真 K 線圖含 5/10/20/60/120MA 與成交量，預設顯示近 60 日並支援縮放。下方觀察名單可用策略膠囊與關鍵字搜尋，點選股票即可在右側看技術面與 Gemini AI 診斷（圖片可點放大）。</p>
+          </div>
+          <div class="p-4 rounded-xl border border-slate-200 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="font-bold text-slate-900">2️⃣ 回測與策略實證</h4>
+              <button onclick="jumpFromGuide('research')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">前往此頁 →</button>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600">驗證策略是否真的有正期望值。包含 <strong>7 年全市場歷史回測（2019~2026，1,695 個交易日）</strong>、S1~S4 <strong>策略圖解百科</strong>（含型態示意圖）、可聯動切換「7 年／近 180 日」與三大氣象的柱狀圖。下方還有 <strong>What-If 模擬器</strong>（自己調停損/停利/稅費即時重算）與 <strong>近 10 日影子重播</strong>（核對 08:30 預篩是否真的抓到收盤觸發股）。</p>
+          </div>
+          <div class="p-4 rounded-xl border border-slate-200 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="font-bold text-slate-900">3️⃣ 持倉與個股健檢</h4>
+              <button onclick="jumpFromGuide('portfolio')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">前往此頁 →</button>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600">上方顯示系統官方持股（<code>picks_history.json</code>，唯讀），<strong>點擊持股卡片會跳出 60 日 K 線圖</strong>並標出成本價、停損線與 <code>+10%</code> 停利線；空手時可勾選右上角 Demo 預覽。中間是<strong>部位規模計算機</strong>（含「預計分幾筆」槽位限制），可從今日觀察名單一鍵帶入價位。Admin 登入後可在下方管理獨立的個人實際成交帳本（<code>my_trades.json</code>）。</p>
+          </div>
+          <div class="p-4 rounded-xl border border-slate-200 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="font-bold text-slate-900">4️⃣ 實盤績效</h4>
+              <button onclick="jumpFromGuide('perf')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">前往此頁 →</button>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600">可切換「官方訊號 vs 我的實際成交」，也提供 <strong>「套用 2026 真實歷史回測示範」</strong> 預覽一整年 969 筆真實模擬交易的月度累積曲線（對比同期 <code>0050</code> Alpha）。下方列出分策略勝率／PF／EV，並提供可搜尋、篩選策略與勝負、每頁 20 筆固定高度的交易明細表。</p>
+          </div>
+          <div class="p-4 rounded-xl border border-slate-200 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="font-bold text-slate-900">5️⃣ 日誌與系統控制</h4>
+              <button onclick="jumpFromGuide('audit')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">前往此頁 →</button>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600">查看 macOS <code>launchd</code> 自動排程狀態、關鍵資料檔更新時間，以及<strong>每日紀律值班日誌</strong>（含氣象天數統計與篩選膠囊）。Admin 登入後可即時調整緊急總停火、LINE 靜音、忽略濾網、快漲停門檻等開關，並一鍵執行回歸測試或直接檢視 <code>logs/autoday_*.log</code> 執行紀錄。</p>
+          </div>
+        </div>
+
+        <!-- Section: Rules -->
+        <div id="guide-sec-rules" class="hidden space-y-4">
+          <div class="space-y-2">
+            <h4 class="font-bold text-slate-900">🚦 0050.TW 三段式動態大盤氣象（紅黃綠燈）</h4>
+            <p class="text-xs text-slate-500">盤中會即時追蹤 <code>0050</code> 價位，避免「早上空手、盤中大盤重新站回月線卻錯過買點」。</p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+              <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-1">
+                <div class="font-bold text-emerald-800">🟢 BULL 多頭軌道</div>
+                <div class="text-slate-700">0050 站穩 <strong>60MA（季線）</strong> 之上</div>
+                <div class="text-emerald-700 font-semibold">放行：S1 ~ S4 全策略開放</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 space-y-1">
+                <div class="font-bold text-amber-800">🟡 REBOUND 反彈軌道</div>
+                <div class="text-slate-700">站上 <strong>20MA（月線）</strong> 但低於 60MA</div>
+                <div class="text-amber-700 font-semibold">放行：僅開放 S2 / S3</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-rose-50/70 border border-rose-200 space-y-1">
+                <div class="font-bold text-rose-800">🔴 BEAR 空頭警戒</div>
+                <div class="text-slate-700">同時低於 <strong>20MA 與 60MA</strong></div>
+                <div class="text-rose-700 font-semibold">放行：全面靜音（僅監控持股停損）</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <h4 class="font-bold text-slate-900">🎯 四大策略（S1 ~ S4）一句話</h4>
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                  <tr><th class="py-2 px-3">策略</th><th class="py-2 px-3">白話定義</th></tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr><td class="py-2 px-3 font-semibold whitespace-nowrap">S1 拉回淨空</td><td class="py-2 px-3">多頭股漲多後拉回整理、量縮不破支撐，再度轉強突破（抓第二波起漲）。</td></tr>
+                  <tr><td class="py-2 px-3 font-semibold whitespace-nowrap">S2 絕對淨空創高</td><td class="py-2 px-3">股價距 <strong>250 日高點 10% 內</strong>，突破近 120 日內轉折頸線，上方套牢壓力極輕。</td></tr>
+                  <tr><td class="py-2 px-3 font-semibold whitespace-nowrap">S3 達瓦斯箱體</td><td class="py-2 px-3">橫盤整理形成箱體壓縮後，帶量向上突破箱頂上緣，捕捉主升段噴發。</td></tr>
+                  <tr><td class="py-2 px-3 font-semibold whitespace-nowrap">S4 母子線壓縮</td><td class="py-2 px-3">大 K 包小 K 的波動壓縮沉澱後向上表態突破。</td></tr>
+                  <tr><td class="py-2 px-3 font-semibold whitespace-nowrap">多重共振</td><td class="py-2 px-3">同一檔個股同時符合兩種以上策略（統計時獨立分類，不重複計算）。</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm space-y-1">
+            <div class="font-bold text-slate-900">🛡️ 統一出場與成本假設</div>
+            <ul class="list-disc pl-5 space-y-1 text-slate-600">
+              <li><strong>初始硬停損</strong>：進場價以下 <strong>5%</strong>（或依結構支撐建議價設智慧單）。</li>
+              <li><strong>移動停利啟動</strong>：帳面獲利達 <strong>+10%</strong> 後啟動保護，跌破 5MA 或出場均線即獲利了結。</li>
+              <li><strong>交易稅費</strong>：所有回測與實盤淨報酬皆統一扣除 <strong>0.4%（來回手續費＋證交稅）</strong>。</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Section: Demo vs Live -->
+        <div id="guide-sec-demo" class="hidden space-y-3">
+          <p class="text-xs sm:text-sm text-slate-600">為了避免把示範畫面誤認為實盤獲利，網站清楚區分以下四種資料來源：</p>
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                <tr><th class="py-2.5 px-3">畫面標籤</th><th class="py-2.5 px-3">資料來源</th><th class="py-2.5 px-3 text-center">性質</th><th class="py-2.5 px-3">說明</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <tr><td class="py-2.5 px-3 font-semibold">官方訊號</td><td class="py-2.5 px-3 font-mono">picks_history.json</td><td class="py-2.5 px-3 text-center text-emerald-700 font-semibold">實盤紀錄</td><td class="py-2.5 px-3">每日收盤自動記錄，網頁唯讀不可手動篡改。</td></tr>
+                <tr><td class="py-2.5 px-3 font-semibold">我的實際成交</td><td class="py-2.5 px-3 font-mono">my_trades.json</td><td class="py-2.5 px-3 text-center text-emerald-700 font-semibold">個人實盤</td><td class="py-2.5 px-3">Admin 手動登記自己真正成交的股數、價格與損益。</td></tr>
+                <tr><td class="py-2.5 px-3 font-semibold">預覽示範持倉</td><td class="py-2.5 px-3">內建 2 檔範例</td><td class="py-2.5 px-3 text-center text-amber-700 font-semibold">UI 示範</td><td class="py-2.5 px-3">僅在空手時用來體驗持倉卡片與 K 線彈窗。</td></tr>
+                <tr><td class="py-2.5 px-3 font-semibold">2026 歷史回測示範</td><td class="py-2.5 px-3 font-mono">sim_signals_cache.pkl</td><td class="py-2.5 px-3 text-center text-amber-700 font-semibold">歷史回測</td><td class="py-2.5 px-3">真實歷史行情跑出的 969 筆模擬交易，會標示橘色 DEMO 徽章。</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Section: FAQ -->
+        <div id="guide-sec-faq" class="hidden space-y-3 text-xs sm:text-sm">
+          <div class="p-3.5 rounded-xl border border-slate-200"><div class="font-bold text-slate-900">Q1：為什麼今天是空手、沒有任何買點？</div><p class="text-slate-600 mt-1">當 <code>0050</code> 同時低於 20MA 與 60MA（BEAR 空頭警戒），系統會依紀律靜音買點保護資金。你可以到「日誌與系統控制」看到當天系統仍有正常執行並留下紀錄。</p></div>
+          <div class="p-3.5 rounded-xl border border-slate-200"><div class="font-bold text-slate-900">Q2：手動登記買賣會改到官方訊號嗎？</div><p class="text-slate-600 mt-1">不會！個人手動成交只會寫入 <code>data/my_trades.json</code>，官方訊號 <code>data/picks_history.json</code> 永遠維持客觀唯讀。</p></div>
+          <div class="p-3.5 rounded-xl border border-slate-200"><div class="font-bold text-slate-900">Q3：這套系統會自己把錢下進去股市嗎？</div><p class="text-slate-600 mt-1">不會。目前預設為 <code>MANUAL</code>（警報＋人工確認下單），並不會自動送出真實券商委託。</p></div>
+          <div class="p-3.5 rounded-xl border border-slate-200"><div class="font-bold text-slate-900">Q4：遇到週末、國定假日或颱風假怎麼辦？</div><p class="text-slate-600 mt-1">排程內建休市防護，非交易日會自動略過，不會發出假警報。</p></div>
+          <div class="p-3.5 rounded-xl border border-slate-200"><div class="font-bold text-slate-900">Q5：為什麼我看不到「個人帳本、風控開關、Log 檢視器」？</div><p class="text-slate-600 mt-1">預設為 Viewer 唯讀保護。點右上角「Admin 登入」輸入 PIN 碼即可解鎖。</p></div>
+          <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 text-amber-900 text-xs">⚠️ <strong>免責聲明</strong>：本系統為量化程式交易研究與課程專題展示用途，所有歷史回測、AI 診斷與示範數據皆不構成投資建議，交易盈虧請自行評估承擔。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let STATE = { is_admin: false, watchlist: [], quotes: {}, overview: null, stratFilter: 'ALL', research: null, currentRegimeChart: 'BULL', currentRegimePeriod: '7y' };
+    let chartRebound = null, chartEquity = null, chartWhatIfEq = null;
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeLightbox();
+        closeGuideModal();
+      }
+    });
+
+    function openGuideModal(sec = 'start') {
+      document.getElementById('guide-modal').classList.remove('hidden');
+      switchGuideSection(sec);
+    }
+    function closeGuideModal() {
+      document.getElementById('guide-modal')?.classList.add('hidden');
+    }
+    function switchGuideSection(sec) {
+      ['start', 'pages', 'rules', 'demo', 'faq'].forEach(k => {
+        document.getElementById(`guide-sec-${k}`)?.classList.toggle('hidden', k !== sec);
+      });
+      document.querySelectorAll('#guide-tabs .filter-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.gs === sec);
+      });
+    }
+    function jumpFromGuide(tab) {
+      closeGuideModal();
+      switchTab(tab);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openLightbox(src) {
+      if (!src) return;
+      document.getElementById('lightbox-img').src = src;
+      document.getElementById('img-lightbox').classList.remove('hidden');
+    }
+    function closeLightbox() {
+      document.getElementById('img-lightbox').classList.add('hidden');
+    }
+
+    function scrollToWatchlist() {
+      const el = document.getElementById('watchlist-section');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function setStratFilter(f) {
+      STATE.stratFilter = f;
+      document.querySelectorAll('#wl-filter-pills .filter-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.f === f);
+      });
+      renderWatchlist();
+    }
+
+    function switchTab(name) {
+      ['overview', 'research', 'portfolio', 'perf', 'audit'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+        const nav = document.getElementById('nav-' + t);
+        const mnav = document.getElementById('mnav-' + t);
+        if (nav) nav.classList.toggle('active', t === name);
+        if (mnav) mnav.classList.toggle('active', t === name);
+      });
+      if (name === 'research') loadResearch();
+      if (name === 'portfolio' || name === 'perf') loadPortfolio();
+      if (name === 'audit') loadAudit();
+    }
+
+    function openAuthModal() {
+      if (STATE.is_admin) { logoutAdmin(); return; }
+      document.getElementById('auth-modal').classList.remove('hidden');
+      document.getElementById('pin-input').focus();
+    }
+    function closeAuthModal() {
+      document.getElementById('auth-modal').classList.add('hidden');
+      document.getElementById('pin-error').classList.add('hidden');
+    }
+
+    async function submitLogin() {
+      const pin = document.getElementById('pin-input').value;
+      const res = await fetch('/api/login', {
+        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({pin})
+      });
+      if (res.ok) {
+        document.getElementById('pin-input').value = '';
+        closeAuthModal();
+        await initDashboard();
+      } else {
+        const err = await res.json();
+        const el = document.getElementById('pin-error');
+        el.textContent = err.detail || '登入失敗';
+        el.classList.remove('hidden');
+      }
+    }
+
+    async function logoutAdmin() {
+      await fetch('/api/logout', { method: 'POST' });
+      await initDashboard();
+    }
+
+    function updateAuthUI(isAdmin) {
+      STATE.is_admin = isAdmin;
+      const badge = document.getElementById('role-badge');
+      const btn = document.getElementById('auth-btn');
+      if (isAdmin) {
+        badge.textContent = '👑 Admin 管理員';
+        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200';
+        btn.textContent = '登出';
+      } else {
+        badge.textContent = '👀 Viewer 唯讀';
+        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200';
+        btn.textContent = 'Admin 登入';
+      }
+      document.getElementById('admin-ledger-panel').classList.toggle('hidden', !isAdmin);
+      document.getElementById('admin-control-panel').classList.toggle('hidden', !isAdmin);
+      document.getElementById('admin-log-viewer')?.classList.toggle('hidden', !isAdmin);
+    }
+
+    async function initDashboard() {
+      const res = await fetch('/api/overview');
+      const data = await res.json();
+      STATE.overview = data;
+      STATE.watchlist = data.watchlist || [];
+      updateAuthUI(data.is_admin);
+
+      // Hero & KPIs
+      const m = data.market || {};
+      const rt = data.runtime || {};
+      const reg = m.regime || 'UNKNOWN';
+      const heroIcon = document.getElementById('hero-icon');
+      const heroPill = document.getElementById('hero-pill');
+      const heroTitle = document.getElementById('hero-title');
+      const heroSub = document.getElementById('hero-subtitle');
+
+      if (reg === 'BULL') {
+        heroIcon.src = '/assets/stickers/baby-chick.png';
+        heroPill.textContent = '🟢 多頭軌道 (S1~S4 全開)';
+        heroPill.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        heroTitle.textContent = '大盤站穩季線之上，全策略正常監控買點';
+      } else if (reg === 'REBOUND') {
+        heroIcon.src = '/assets/stickers/crystal-ball.png';
+        heroPill.textContent = '🟡 反彈軌道 (僅開放 S2/S3)';
+        heroPill.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200';
+        heroTitle.textContent = '大盤介於月線與季線之間，僅開放正期望值 S2 / S3';
+      } else {
+        heroIcon.src = '/assets/stickers/hamster.png';
+        heroPill.textContent = '🔴 空頭警戒 (紀律停火保護)';
+        heroPill.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200';
+        heroTitle.textContent = '大盤跌破月線與季線，買點預設靜音以保護資金';
+      }
+      heroSub.textContent = `0050 收盤 $${(m.close||0).toFixed(2)}｜20MA $${(m.ma20||0).toFixed(2)}｜60MA $${(m.ma60||0).toFixed(2)}。盤中若站回均線將自動動態解鎖。`;
+      document.getElementById('hero-mode-pill').textContent = rt.trading_paused ? '🛑 已緊急停火' : `模式：${rt.order_mode || 'MANUAL'}`;
+
+      // 距離均線解鎖溫度計
+      const c0 = m.close || 0, ma20 = m.ma20 || 0, ma60 = m.ma60 || 0;
+      if (c0 > 0 && ma20 > 0) {
+        const gap20 = ((ma20 - c0) / c0) * 100;
+        const pct20 = gap20 <= 0 ? 100 : Math.max(8, Math.min(95, 100 - gap20 * 5));
+        document.getElementById('thermo-20-txt').textContent = gap20 <= 0 ? `✅ 已站上 (+${Math.abs(gap20).toFixed(2)}%)` : `還差 +${gap20.toFixed(2)}% (目標 $${ma20.toFixed(2)})`;
+        document.getElementById('thermo-20-bar').style.width = `${pct20}%`;
+      }
+      if (c0 > 0 && ma60 > 0) {
+        const gap60 = ((ma60 - c0) / c0) * 100;
+        const pct60 = gap60 <= 0 ? 100 : Math.max(6, Math.min(95, 100 - gap60 * 4));
+        document.getElementById('thermo-60-txt').textContent = gap60 <= 0 ? `✅ 已站上 (+${Math.abs(gap60).toFixed(2)}%)` : `還差 +${gap60.toFixed(2)}% (目標 $${ma60.toFixed(2)})`;
+        document.getElementById('thermo-60-bar').style.width = `${pct60}%`;
+      }
+
+      document.getElementById('kpi-0050').textContent = `$${(m.close||0).toFixed(2)}`;
+      const diff20 = (m.close||0) - (m.ma20||0);
+      document.getElementById('kpi-0050-sub').textContent = `距 20MA ${diff20 >= 0 ? '+' : ''}${diff20.toFixed(2)}`;
+      document.getElementById('kpi-mas').textContent = `$${(m.ma20||0).toFixed(2)} / $${(m.ma60||0).toFixed(2)}`;
+      document.getElementById('kpi-wl').textContent = `${STATE.watchlist.length} 檔`;
+      document.getElementById('kpi-wl-sub').textContent = `${data.watchlist_is_today ? '✅ 今日最新' : '📅 最近更新'} (${data.watchlist_mtime || '無'})`;
+      document.getElementById('kpi-pos').textContent = `${data.active_count} / ${data.settled_count} 筆`;
+
+      // Populate Control Center
+      document.getElementById('ctrl-paused').checked = !!rt.trading_paused;
+      document.getElementById('ctrl-mute').checked = !!rt.mute_line_broadcast;
+      document.getElementById('ctrl-bypass').checked = !!rt.bypass_market_filter;
+      document.getElementById('ctrl-near').value = rt.near_limit_pct ?? 7.5;
+      document.getElementById('ctrl-max').value = rt.max_daily_entries ?? 5;
+      document.getElementById('ctrl-mode').value = rt.order_mode || 'MANUAL';
+      document.getElementById('ctrl-updated').textContent = rt.updated_at ? `最後更新：${rt.updated_at}` : '';
+
+      const todayISO = new Date().toISOString().slice(0, 10);
+      document.getElementById('buy-date').value = todayISO;
+      document.getElementById('sell-date').value = todayISO;
+
+      renderWatchlist();
+      render0050Chart(data.series_0050 || []);
+    }
+
+    function renderWatchlist() {
+      const tb = document.getElementById('watchlist-tbody');
+      const qTxt = (document.getElementById('wl-search')?.value || '').trim().toLowerCase();
+      const filtered = STATE.watchlist.filter(item => {
+        if (STATE.stratFilter === 'RESONANCE' && item.strategies.length < 2) return false;
+        if (['S1','S2','S3','S4'].includes(STATE.stratFilter) && !item.strategies.includes(STATE.stratFilter)) return false;
+        if (qTxt && !item.code.toLowerCase().includes(qTxt) && !item.name.toLowerCase().includes(qTxt)) return false;
+        return true;
+      });
+      if (!filtered.length) {
+        tb.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-slate-400">沒有符合條件的觀察股</td></tr>';
+        return;
+      }
+      tb.innerHTML = filtered.map(item => {
+        const q = STATE.quotes[item.ticker];
+        let liveHtml = '<span class="text-slate-400 text-xs">未查詢</span>';
+        if (q && q.price > 0) {
+          const refP = q.ref_price > 0 ? q.ref_price : item.today_close;
+          const pct = refP > 0 ? ((q.price - refP) / refP * 100) : 0;
+          const cls = pct >= 0 ? 'text-rose-600' : 'text-emerald-600';
+          liveHtml = `<div class="font-semibold ${cls} tabular-nums">$${q.price.toFixed(2)} (${pct>=0?'+':''}${pct.toFixed(2)}%)</div>`;
+        }
+        return `
+          <tr onclick="diagnoseTicker('${item.code}')" class="hover:bg-slate-50 cursor-pointer transition">
+            <td class="py-3 px-3">
+              <div class="font-semibold text-slate-900">${item.code} ${item.name}</div>
+              <div class="text-xs text-slate-500">${item.resonance_tag}</div>
+            </td>
+            <td class="py-3 px-2"><span class="px-2 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-700">${item.strategies.join('+')}</span></td>
+            <td class="py-3 px-2 text-right font-medium tabular-nums">$${item.today_close.toFixed(2)}</td>
+            <td class="py-3 px-2 text-right text-xs tabular-nums">
+              <div class="text-rose-600 font-semibold">漲停 $${item.est_limit_up.toFixed(2)}</div>
+              <div class="text-slate-500">停損 $${item.stop_loss.toFixed(2)}</div>
+            </td>
+            <td class="py-3 px-2 text-right">${liveHtml}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function fetchLiveQuotes() {
+      const res = await fetch('/api/live-quotes');
+      if (!res.ok) {
+        const err = await res.json();
+        alert(err.detail || '查詢失敗');
+        return;
+      }
+      const data = await res.json();
+      STATE.quotes = data.quotes || {};
+      const qm = STATE.quotes['0050.TW'];
+      if (qm && qm.price > 0) {
+        const b = document.getElementById('live-0050-badge');
+        b.textContent = `0050 即時：$${qm.price.toFixed(2)}`;
+        b.classList.remove('hidden');
+      }
+      renderWatchlist();
+    }
+
+    async function diagnoseTicker(tk) {
+      const code = (tk || '').trim();
+      if (!code) return;
+      document.getElementById('diag-input').value = code;
+      const body = document.getElementById('diag-body');
+      body.innerHTML = '<div class="py-12 text-slate-500 text-sm">正在繪製方案 B 分層 K 線圖並呼叫 AI 分析...</div>';
+      const res = await fetch(`/api/diagnose/${encodeURIComponent(code)}`);
+      if (!res.ok) {
+        const err = await res.json();
+        body.innerHTML = `<div class="py-8 text-rose-600 text-sm">${err.detail || '查詢失敗'}</div>`;
+        return;
+      }
+      const d = await res.json();
+      document.getElementById('diag-sub').textContent = `${d.ticker} ${d.name}｜${d.primary_name}`;
+      body.className = 'flex-1 text-left space-y-3';
+      body.innerHTML = `
+        <div class="grid grid-cols-4 gap-2 text-center">
+          <div class="p-2 rounded-xl bg-slate-50 border border-slate-200"><div class="text-[11px] text-slate-500">收盤價</div><div class="font-bold text-sm tabular-nums">$${d.close.toFixed(2)}</div></div>
+          <div class="p-2 rounded-xl bg-rose-50/70 border border-rose-100"><div class="text-[11px] text-rose-600">預估漲停</div><div class="font-bold text-sm text-rose-700 tabular-nums">$${d.est_limit_up.toFixed(2)}</div></div>
+          <div class="p-2 rounded-xl bg-emerald-50/70 border border-emerald-100"><div class="text-[11px] text-emerald-700">防禦停損</div><div class="font-bold text-sm text-emerald-800 tabular-nums">$${d.stop_loss.toFixed(2)}</div></div>
+          <div class="p-2 rounded-xl bg-amber-50/70 border border-amber-100"><div class="text-[11px] text-amber-700">停損幅度</div><div class="font-bold text-sm text-amber-800 tabular-nums">-${d.stop_pct.toFixed(1)}%</div></div>
+        </div>
+        ${d.chart_url ? `
+          <div class="relative group cursor-zoom-in" onclick="openLightbox('${d.chart_url}')">
+            <img src="${d.chart_url}" class="w-full rounded-xl border border-slate-200 group-hover:brightness-95 transition" />
+            <span class="absolute bottom-2 right-2 px-2.5 py-1 rounded-lg bg-slate-900/75 text-white text-[11px] font-medium">🔍 點擊放大檢視</span>
+          </div>
+        ` : ''}
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs leading-relaxed text-slate-700 whitespace-pre-wrap max-h-60 overflow-y-auto">${escapeHtml(d.ai_text)}</div>
+      `;
+    }
+
+    function escapeHtml(s) {
+      return (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    function zoom0050(days) {
+      const series = STATE.overview?.series_0050 || [];
+      if (!series.length) return;
+      const total = series.length;
+      const start = days > 0 ? Math.max(0, total - days) : 0;
+      document.querySelectorAll('#zoom-0050-btns button').forEach(btn => {
+        const active = parseInt(btn.dataset.d, 10) === days;
+        btn.className = active
+          ? 'px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-900 text-white'
+          : 'px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700';
+      });
+      Plotly.relayout('chart-0050', { 'xaxis.range': [start - 0.5, total - 0.5] });
+    }
+
+    function render0050Chart(series) {
+      if (!series || !series.length) return;
+      const dates = series.map(x => x.date);
+      const volColors = series.map(x => x.close >= x.open ? 'rgba(239,68,68,0.65)' : 'rgba(34,197,94,0.65)');
+      const traces = [
+        {
+          type: 'candlestick',
+          x: dates,
+          open: series.map(x => x.open),
+          high: series.map(x => x.high),
+          low: series.map(x => x.low),
+          close: series.map(x => x.close),
+          name: '0050 K棒',
+          increasing: { line: { color: '#EF4444' }, fillcolor: '#EF4444' },
+          decreasing: { line: { color: '#22C55E' }, fillcolor: '#22C55E' },
+          xaxis: 'x', yaxis: 'y',
+        },
+        { type: 'scatter', mode: 'lines', x: dates, y: series.map(x => x.ma5), name: '5MA', line: { color: '#3B82F6', width: 1.3 }, xaxis: 'x', yaxis: 'y' },
+        { type: 'scatter', mode: 'lines', x: dates, y: series.map(x => x.ma10), name: '10MA', line: { color: '#A855F7', width: 1.3 }, xaxis: 'x', yaxis: 'y' },
+        { type: 'scatter', mode: 'lines', x: dates, y: series.map(x => x.ma20), name: '20MA', line: { color: '#F59E0B', width: 1.8 }, xaxis: 'x', yaxis: 'y' },
+        { type: 'scatter', mode: 'lines', x: dates, y: series.map(x => x.ma60), name: '60MA', line: { color: '#10B981', width: 1.8, dash: 'dash' }, xaxis: 'x', yaxis: 'y' },
+        { type: 'scatter', mode: 'lines', x: dates, y: series.map(x => x.ma120), name: '120MA', line: { color: '#64748B', width: 1.5, dash: 'dot' }, xaxis: 'x', yaxis: 'y' },
+        {
+          type: 'bar',
+          x: dates,
+          y: series.map(x => Math.round((x.volume || 0) / 1000)),
+          name: '成交量(張)',
+          marker: { color: volColors },
+          xaxis: 'x', yaxis: 'y2',
+        }
+      ];
+      const layout = {
+        margin: { l: 45, r: 15, t: 10, b: 30 },
+        paper_bgcolor: 'rgba(0,0,0,0)',
+        plot_bgcolor: 'rgba(248,250,252,0.45)',
+        dragmode: 'pan',
+        hovermode: 'x unified',
+        legend: { orientation: 'h', y: 1.08, x: 0 },
+        xaxis: {
+          type: 'category',
+          rangeslider: { visible: false },
+          nticks: 10,
+          gridcolor: '#F1F5F9',
+          range: [Math.max(0, dates.length - 60) - 0.5, dates.length - 0.5],
+        },
+        yaxis: { domain: [0.26, 1], gridcolor: '#F1F5F9', autorange: true },
+        yaxis2: { domain: [0, 0.2], gridcolor: '#F1F5F9', title: '張' },
+      };
+      Plotly.newPlot('chart-0050', traces, layout, {
+        responsive: true,
+        scrollZoom: true,
+        displaylogo: false,
+        modeBarButtonsToRemove: ['lasso2d', 'select2d'],
+      });
+    }
+
+    const PLAYBOOK_SVGS = {
+      S1: `<svg viewBox="0 0 260 140" class="w-full max-w-[240px]">
+        <path d="M15,120 Q85,75 245,35" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="4,4"/>
+        <polyline points="20,105 65,55 110,80 145,45 175,68 220,25" fill="none" stroke="#F59E0B" stroke-width="2.5"/>
+        <circle cx="175" cy="68" r="4" fill="#10B981"/><text x="160" y="85" font-size="10" fill="#0F172A">回檔不破前低</text>
+        <rect x="214" y="20" width="12" height="32" fill="#EF4444" rx="2"/><text x="175" y="15" font-size="10" font-weight="bold" fill="#EF4444">帶量紅K過5MA</text>
+      </svg>`,
+      S2: `<svg viewBox="0 0 260 140" class="w-full max-w-[240px]">
+        <line x1="15" y1="55" x2="245" y2="55" stroke="#EF4444" stroke-width="2" stroke-dasharray="5,4"/>
+        <text x="18" y="48" font-size="10" fill="#EF4444" font-weight="bold">120日前高頸線 (上方淨空)</text>
+        <path d="M20,60 Q110,120 195,58" fill="none" stroke="#0EA5E9" stroke-width="2.5"/>
+        <rect x="200" y="22" width="14" height="36" fill="#EF4444" rx="2"/>
+        <text x="170" y="16" font-size="10" font-weight="bold" fill="#EF4444">爆量突破大底</text>
+      </svg>`,
+      S3: `<svg viewBox="0 0 260 140" class="w-full max-w-[240px]">
+        <rect x="35" y="48" width="150" height="52" fill="rgba(168,85,247,0.12)" stroke="#A855F7" stroke-width="1.8" stroke-dasharray="4,3" rx="4"/>
+        <text x="42" y="42" font-size="10" fill="#7E22CE" font-weight="bold">達瓦斯箱體 (≥6日沉澱)</text>
+        <polyline points="45,88 70,56 95,90 125,54 155,86 180,58" fill="none" stroke="#64748B" stroke-width="2"/>
+        <rect x="192" y="18" width="14" height="34" fill="#EF4444" rx="2"/>
+        <text x="165" y="13" font-size="10" font-weight="bold" fill="#EF4444">帶量突破箱頂</text>
+      </svg>`,
+      S4: `<svg viewBox="0 0 260 140" class="w-full max-w-[240px]">
+        <rect x="45" y="38" width="22" height="72" fill="#EF4444" rx="3"/>
+        <rect x="40" y="34" width="150" height="80" fill="rgba(245,158,11,0.08)" stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="4,3" rx="4"/>
+        <text x="42" y="28" font-size="10" fill="#B45309" font-weight="bold">母K高低區間壓縮 (2~10日)</text>
+        <rect x="80" y="58" width="10" height="24" fill="#22C55E" rx="2"/>
+        <rect x="102" y="62" width="10" height="18" fill="#EF4444" rx="2"/>
+        <rect x="124" y="60" width="10" height="20" fill="#22C55E" rx="2"/>
+        <rect x="155" y="20" width="14" height="44" fill="#EF4444" rx="2"/>
+        <text x="174" y="34" font-size="10" font-weight="bold" fill="#EF4444">突破母K高點</text>
+      </svg>`
+    };
+
+    async function loadResearch() {
+      const res = await fetch('/api/research?t=' + Date.now());
+      STATE.research = await res.json();
+      const r = STATE.research;
+      selectPlaybook('S1');
+      renderShadowReplay(r.shadow_replay || []);
+      if (r.sim_default || r.summary_7y) {
+        renderResearchCards(r.sim_default?.by_strategy || {}, r.playbook || [], r.summary_7y);
+        if (r.sim_default) renderWhatIfResult(r.sim_default);
+        switchRegimeChart(STATE.currentRegimeChart || 'BULL');
+      } else {
+        await runWhatIf();
+      }
+    }
+
+    function renderResearchCards(byStrat, playbook, summary7y) {
+      const box = document.getElementById('research-strat-cards');
+      const colors = { S1: 'text-blue-600', S2: 'text-rose-600', S3: 'text-purple-600', S4: 'text-amber-600' };
+      const bull7y = summary7y?.by_regime?.BULL;
+      const reb7y = summary7y?.by_regime?.REBOUND;
+      box.innerHTML = (playbook || []).map(p => {
+        let st = byStrat[p.id] || { count: 0, win_rate: 0, avg_ev: 0, pf: 0 };
+        let label = `近180日 ${st.count} 筆`;
+        if (bull7y && bull7y[p.id]) {
+          const b = bull7y[p.id];
+          const rb = reb7y ? reb7y[p.id] : null;
+          if ((p.id === 'S2' || p.id === 'S3') && rb) {
+            const cnt = b.count + rb.count;
+            const wins = b.wins + rb.wins;
+            const cum = b.cum_ret + rb.cum_ret;
+            st = {
+              count: cnt,
+              win_rate: cnt ? (wins / cnt * 100).toFixed(1) : 0,
+              avg_ev: cnt ? (cum / cnt).toFixed(2) : 0,
+              pf: b.pf,
+            };
+            label = `7年多頭+反彈 ${cnt} 筆`;
+          } else {
+            st = b;
+            label = `7年多頭 ${b.count} 筆`;
+          }
+        }
+        return `
+          <div onclick="selectPlaybook('${p.id}')" class="card p-4 cursor-pointer hover:border-slate-400 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold ${colors[p.id] || 'text-slate-700'}">${p.name}</span>
+              <span class="text-[11px] text-slate-400">${label}</span>
+            </div>
+            <div class="text-xl font-bold mt-2 tabular-nums ${st.avg_ev>=0?'text-rose-600':'text-emerald-600'}">
+              ${st.avg_ev >= 0 ? '+' : ''}${st.avg_ev}% <span class="text-xs font-normal text-slate-500">平均淨報酬</span>
+            </div>
+            <div class="text-xs text-slate-600 mt-1 tabular-nums">勝率 <b>${st.win_rate}%</b>｜PF <b>${st.pf}</b></div>
+            <div class="text-[11px] text-slate-400 mt-1.5">早上 08:30 提前命中率：${p.premarket_hit}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectPlaybook(sid) {
+      document.querySelectorAll('#playbook-pills .filter-pill').forEach(b => b.classList.toggle('active', b.dataset.s === sid));
+      const p = (STATE.research?.playbook || []).find(x => x.id === sid);
+      if (!p) return;
+      document.getElementById('playbook-svg-box').innerHTML = PLAYBOOK_SVGS[sid] || '';
+      document.getElementById('playbook-detail-box').innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="text-base font-bold text-slate-900">${p.name}</span>
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">${p.regime_allowed}</span>
+        </div>
+        <p class="text-xs text-slate-600">${p.tagline}</p>
+        <div class="p-3 rounded-xl bg-blue-50/60 border border-blue-100 text-xs leading-relaxed">
+          <div class="font-bold text-blue-900 mb-0.5">📌 進場觸發條件</div>
+          <div class="text-slate-700">${p.entry_rules}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-100 text-xs leading-relaxed">
+          <div class="font-bold text-emerald-900 mb-0.5">🛡️ 停損與移動鎖利出場規則</div>
+          <div class="text-slate-700">${p.exit_rules}</div>
+        </div>
+      `;
+    }
+
+    function switchRegimePeriod(period) {
+      STATE.currentRegimePeriod = period;
+      document.querySelectorAll('#regime-period-pills .filter-pill').forEach(b => b.classList.toggle('active', b.dataset.p === period));
+      switchRegimeChart(STATE.currentRegimeChart || 'BULL');
+    }
+
+    function switchRegimeChart(reg) {
+      STATE.currentRegimeChart = reg;
+      document.querySelectorAll('#regime-switch-pills .filter-pill').forEach(b => b.classList.toggle('active', b.dataset.r === reg));
+      const use7y = (STATE.currentRegimePeriod || '7y') === '7y' && !!STATE.research?.summary_7y?.by_regime?.[reg];
+      const regData = use7y
+        ? STATE.research.summary_7y.by_regime[reg]
+        : STATE.research?.sim_default?.by_regime?.[reg];
+      if (!regData) return;
+      const is7y = use7y;
+      const sids = ['S1', 'S2', 'S3', 'S4'];
+      const vals = sids.map(k => regData[k]?.avg_ev || 0);
+      const colors = vals.map(v => v >= 0 ? '#10B981' : '#EF4444');
+      const ctx = document.getElementById('chart-rebound-ev');
+      if (chartRebound) chartRebound.destroy();
+      chartRebound = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['S1 拉回淨空', 'S2 絕對淨空', 'S3 達瓦斯箱體', 'S4 母子壓縮'],
+          datasets: [{ label: is7y ? '7年單筆淨期望值 (%)' : '近180日單筆淨期望值 (%)', data: vals, backgroundColor: colors, borderRadius: 8 }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { grid: { color: '#F1F5F9' }, ticks: { callback: v => v + '%' } }, x: { grid: { display: false } } }
+        }
+      });
+
+      const periodBadge = is7y
+        ? `<span class="text-[11px] font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full">🏛️ 7年實測 (${STATE.research.summary_7y.period})</span>`
+        : `<span class="text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">⏳ 7年統計背景運算中，暫顯示近180日</span>`;
+
+      document.getElementById('regime-table-box').innerHTML = `
+        <div class="flex items-center justify-between mt-2 mb-1">
+          <span class="text-xs font-bold text-slate-700">${reg === 'BULL' ? '🟢 季線上多頭' : (reg === 'REBOUND' ? '🟡 月~季反彈' : '🔴 雙線下空頭')} 各策略實測表現</span>
+          ${periodBadge}
+        </div>
+        <table class="w-full text-left border-collapse border-t border-slate-100">
+          <thead><tr class="text-slate-500"><th class="py-1.5">策略</th><th class="py-1.5 text-right">筆數</th><th class="py-1.5 text-right">勝率</th><th class="py-1.5 text-right">PF</th><th class="py-1.5 text-right">平均EV</th></tr></thead>
+          <tbody class="divide-y divide-slate-100">${sids.map(k => {
+            const x = regData[k] || {};
+            return `<tr><td class="py-1.5 font-semibold">${k}</td><td class="text-right tabular-nums">${x.count||0}</td><td class="text-right tabular-nums">${x.win_rate||0}%</td><td class="text-right tabular-nums">${x.pf||0}</td><td class="text-right font-bold tabular-nums ${(x.avg_ev||0)>=0?'text-rose-600':'text-emerald-600'}">${(x.avg_ev||0)>=0?'+':''}${x.avg_ev||0}%</td></tr>`;
+          }).join('')}</tbody>
+        </table>
+      `;
+
+      const decisionNotes = {
+        BULL: '✅ 系統決策：0050 站穩 60MA 季線之上，<b>S1 ~ S4 全策略開放</b>。',
+        REBOUND: '✅ 系統決策：0050 介於 20MA ~ 60MA 之間，<b>僅開放正期望值 S2 / S3</b>，S1 / S4 自動靜音。',
+        BEAR: '🛑 系統決策：0050 跌破 20MA 與 60MA，<b>S1 ~ S4 全面停火靜音保護本金</b>。'
+      };
+      document.getElementById('regime-7y-strip').innerHTML = `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700">
+          ${decisionNotes[reg] || ''}
+        </div>
+      `;
+    }
+
+    async function runWhatIf() {
+      const payload = {
+        strategy: document.getElementById('wi-strat').value,
+        market_filter: document.getElementById('wi-filter').value,
+        hard_stop_pct: parseFloat(document.getElementById('wi-sl').value || '5'),
+        tp_trigger_pct: parseFloat(document.getElementById('wi-tp').value || '10'),
+        exit_ma: parseInt(document.getElementById('wi-ma').value || '5', 10),
+        time_stop_days: parseInt(document.getElementById('wi-tstop').value || '10', 10),
+        fee_pct: parseFloat(document.getElementById('wi-fee').value || '0.4'),
+      };
+      const res = await fetch('/api/whatif', {
+        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
+      });
+      if (!res.ok) return;
+      const d = await res.json();
+      if (!STATE.research) STATE.research = {};
+      if (!STATE.research.sim_default) {
+        STATE.research.sim_default = d;
+        renderResearchCards(d.by_strategy || {}, STATE.research.playbook || []);
+        switchRegimeChart(STATE.currentRegimeChart || 'BULL');
+      }
+      renderWhatIfResult(d);
+    }
+
+    function renderWhatIfResult(d) {
+      const s = d.summary || {};
+      document.getElementById('wi-kpis').innerHTML = `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-[11px] text-slate-500">交易筆數</div><div class="font-bold text-base tabular-nums">${s.count} 筆</div></div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-[11px] text-slate-500">勝率</div><div class="font-bold text-base tabular-nums">${s.win_rate}%</div></div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-[11px] text-slate-500">單筆淨 EV</div><div class="font-bold text-base tabular-nums ${s.avg_ev>=0?'text-rose-600':'text-emerald-600'}">${s.avg_ev>=0?'+':''}${s.avg_ev}%</div></div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-[11px] text-slate-500">獲利因子 PF</div><div class="font-bold text-base tabular-nums">${s.pf}</div></div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-[11px] text-slate-500">累積單利總和</div><div class="font-bold text-base tabular-nums">${s.cum_ret>=0?'+':''}${s.cum_ret}%</div></div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-[11px] text-slate-500">最大單筆虧損</div><div class="font-bold text-base tabular-nums text-emerald-600">${s.max_loss}%</div></div>
+      `;
+
+      const eq = d.equity_curve || [];
+      const ctx = document.getElementById('chart-whatif-eq');
+      if (chartWhatIfEq) chartWhatIfEq.destroy();
+      chartWhatIfEq = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: eq.map(x => x.date),
+          datasets: [{ label: '模擬累積單利 (%)', data: eq.map(x => x.cum_ret), borderColor: '#0F172A', backgroundColor: 'rgba(15,23,42,0.08)', fill: true, pointRadius: 0, borderWidth: 2 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { x: { ticks: { maxTicksLimit: 8 } }, y: { ticks: { callback: v => v + '%' } } } }
+      });
+
+      const tr = d.recent_trades || [];
+      document.getElementById('wi-trades-box').innerHTML = `
+        <table class="w-full text-left border-collapse">
+          <thead class="sticky top-0 bg-slate-50 text-slate-500 border-b border-slate-200">
+            <tr><th class="py-1.5 px-2">日期</th><th class="py-1.5 px-2">標的</th><th class="py-1.5 px-2">策略</th><th class="py-1.5 px-2 text-right">淨報酬</th><th class="py-1.5 px-2">出場原因</th></tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">${tr.map(t => `
+            <tr>
+              <td class="py-1.5 px-2 tabular-nums">${t.buy_date}</td>
+              <td class="py-1.5 px-2 font-semibold">${t.ticker.split('.')[0]} ${t.name}</td>
+              <td class="py-1.5 px-2">${t.strategy}</td>
+              <td class="py-1.5 px-2 text-right font-bold tabular-nums ${t.net_ret>=0?'text-rose-600':'text-emerald-600'}">${t.net_ret>=0?'+':''}${t.net_ret}%</td>
+              <td class="py-1.5 px-2 text-slate-500">${t.reason}</td>
+            </tr>
+          `).join('')}</tbody>
+        </table>
+      `;
+    }
+
+    function renderShadowReplay(rows) {
+      document.getElementById('shadow-replay-box').innerHTML = `
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-slate-50 text-xs text-slate-500 border-b border-slate-200">
+            <tr>
+              <th class="py-2 px-3">交易日</th>
+              <th class="py-2 px-2">0050 氣象</th>
+              <th class="py-2 px-2 text-right">0050 收盤</th>
+              <th class="py-2 px-2 text-right">檔數 / 訊號數</th>
+              <th class="py-2 px-3">當日實際命中標的（含漲幅）</th>
+              <th class="py-2 px-3">08:30 盤前預篩是否命中</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 text-xs">${rows.map(r => {
+            const cls = r.regime === 'BULL' ? 'bg-emerald-50 text-emerald-700' : (r.regime === 'REBOUND' ? 'bg-amber-50 text-amber-700' : 'bg-rose-50 text-rose-700');
+            const sigs = (r.signals_detail || []).length
+              ? r.signals_detail.map(s => `<span class="inline-block mr-1 mb-1 px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-medium">${s}</span>`).join('')
+              : '<span class="text-slate-400">— (空頭停火/無訊號)</span>';
+            const hits = (r.lu_hit_list || []).map(x => `<span class="inline-block mr-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-medium">✅ ${x}</span>`).join('');
+            const misses = (r.lu_miss_list || []).map(x => `<span class="inline-block mr-1 px-2 py-0.5 rounded bg-amber-50 text-amber-700 font-medium">⚡ 13:20補齊 ${x}</span>`).join('');
+            const pmHtml = (hits || misses) ? `${hits}${misses}` : '<span class="text-slate-400">—</span>';
+            const stkCnt = r.stock_count !== undefined ? r.stock_count : ((r.signals_detail||[]).length);
+            return `<tr>
+              <td class="py-2.5 px-3 tabular-nums font-medium">${r.date}</td>
+              <td class="py-2.5 px-2"><span class="px-2 py-0.5 rounded-full font-semibold ${cls}">${r.regime}</span></td>
+              <td class="py-2.5 px-2 text-right tabular-nums">$${r.c0050.toFixed(2)}</td>
+              <td class="py-2.5 px-2 text-right tabular-nums font-semibold">${stkCnt} 檔 / ${r.live} 訊號 <span class="text-emerald-600">(漏${r.missed})</span></td>
+              <td class="py-2.5 px-3">${sigs}</td>
+              <td class="py-2.5 px-3">${pmHtml}</td>
+            </tr>`;
+          }).join('')}</tbody>
+        </table>
+      `;
+    }
+
+    let LIVE_ACTIVE_HOLDINGS = [];
+    let PERF_SOURCE = 'OFFICIAL';
+    let PERF_OFFICIAL_SETTLED = [];
+    let PERF_MY_SETTLED = [];
+    let CURRENT_PERF_SETTLED = [];
+    let chartPerfStrat = null;
+
+    function switchPerfSource(src) {
+      PERF_SOURCE = src;
+      document.querySelectorAll('#perf-source-pills .filter-pill').forEach(b => b.classList.toggle('active', b.dataset.src === src));
+      renderPerformanceView();
+    }
+
+    let PERF_DEMO_CACHE = null;
+
+    async function loadPerfDemo2026() {
+      if (PERF_DEMO_CACHE) return PERF_DEMO_CACHE;
+      const res = await fetch('/api/demo-2026-perf');
+      if (!res.ok) return [];
+      const d = await res.json();
+      PERF_DEMO_CACHE = d.settled || [];
+      return PERF_DEMO_CACHE;
+    }
+
+    async function renderPerformanceView() {
+      const myBtn = document.getElementById('perf-src-my');
+      if (myBtn) myBtn.classList.toggle('hidden', !STATE.is_admin);
+      if (!STATE.is_admin && PERF_SOURCE === 'MY') PERF_SOURCE = 'OFFICIAL';
+
+      const useDemo = document.getElementById('demo-perf-toggle')?.checked;
+      document.getElementById('perf-demo-badge')?.classList.toggle('hidden', !useDemo);
+      if (useDemo) document.getElementById('perf-demo-badge').textContent = '2026 真實歷史回測示範 (非實盤)';
+
+      let settled = [];
+      if (useDemo) {
+        settled = await loadPerfDemo2026();
+      } else if (PERF_SOURCE === 'MY') {
+        let c1 = 0, c2 = 0;
+        settled = PERF_MY_SETTLED.slice().sort((a,b) => (a.exit_date||'').localeCompare(b.exit_date||'')).map(x => {
+          const r = +(x.net_ret_pct ?? x.net_ret ?? 0);
+          c1 = +(c1 + r).toFixed(2);
+          if (x.bm_ret != null) c2 = +(c2 + x.bm_ret).toFixed(2);
+          return {
+            buy_date: x.buy_date, exit_date: x.exit_date || '-', ticker: x.ticker, name: x.name,
+            strategy: x.strategy_id || '未知', buy_price: +x.buy_price, exit_price: +(x.exit_price||0),
+            net_ret: r, bm_ret: x.bm_ret, reason: x.reason || '', cum_ret: c1, cum_bm_ret: c2,
+          };
+        });
+      } else {
+        settled = PERF_OFFICIAL_SETTLED;
+      }
+
+      CURRENT_PERF_SETTLED = settled;
+      PERF_TABLE_PAGE = 1;
+      const cnt = settled.length;
+      const wins = settled.filter(x => x.net_ret > 0).length;
+      const wr = cnt ? (wins / cnt * 100) : 0;
+      const ev = cnt ? (settled.reduce((a, b) => a + b.net_ret, 0) / cnt) : 0;
+      const cum = cnt ? settled[cnt - 1].cum_ret : 0;
+      const gw = settled.filter(x => x.net_ret > 0).reduce((a,b) => a + b.net_ret, 0);
+      const gl = Math.abs(settled.filter(x => x.net_ret < 0).reduce((a,b) => a + b.net_ret, 0));
+      const pf = gl > 0 ? (gw / gl) : (gw > 0 ? 99.9 : 0);
+      const bmValid = settled.filter(x => x.bm_ret != null);
+      const bmAvg = bmValid.length ? (bmValid.reduce((a,b) => a + b.bm_ret, 0) / bmValid.length) : null;
+      const alpha = bmAvg != null ? (ev - bmAvg) : null;
+
+      document.getElementById('perf-cnt').textContent = `${cnt} 筆`;
+      document.getElementById('perf-wr').textContent = `${wr.toFixed(1)}%`;
+      document.getElementById('perf-ev').textContent = `${ev >= 0 ? '+' : ''}${ev.toFixed(2)}%`;
+      document.getElementById('perf-cum').textContent = `${cum >= 0 ? '+' : ''}${cum.toFixed(2)}%`;
+      document.getElementById('perf-pf').textContent = pf.toFixed(2);
+      document.getElementById('perf-alpha').textContent = alpha != null ? `${alpha >= 0 ? '+' : ''}${alpha.toFixed(2)}%` : '—';
+
+      // 按月份 (YYYY-MM) 彙整累積報酬，X 軸乾淨清晰
+      const monthOrder = [];
+      const monthMap = {};
+      settled.forEach(x => {
+        const ym = String(x.exit_date || x.buy_date || '').slice(0, 7);
+        if (!ym) return;
+        if (!monthMap[ym]) {
+          monthOrder.push(ym);
+          monthMap[ym] = { ym, count: 0, month_ret: 0, cum_ret: x.cum_ret, cum_bm_ret: x.cum_bm_ret };
+        }
+        monthMap[ym].count += 1;
+        monthMap[ym].month_ret = +(monthMap[ym].month_ret + x.net_ret).toFixed(2);
+        monthMap[ym].cum_ret = x.cum_ret;
+        monthMap[ym].cum_bm_ret = x.cum_bm_ret;
+      });
+      const monthly = monthOrder.map(k => monthMap[k]);
+
+      const ctxEq = document.getElementById('chart-equity');
+      if (chartEquity) chartEquity.destroy();
+      chartEquity = new Chart(ctxEq, {
+        type: 'line',
+        data: {
+          labels: monthly.map(m => m.ym),
+          datasets: [
+            { label: '策略累積單利 (%)', data: monthly.map(m => m.cum_ret), borderColor: '#0F172A', backgroundColor: 'rgba(15,23,42,0.08)', fill: true, tension: 0.25, borderWidth: 2.4, pointRadius: 4, pointHoverRadius: 6 },
+            { label: '同期 0050 累積單利 (%)', data: monthly.map(m => m.cum_bm_ret), borderColor: '#F59E0B', borderDash: [5, 4], fill: false, tension: 0.25, borderWidth: 2, pointRadius: 3.5, pointHoverRadius: 5 },
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            tooltip: {
+              callbacks: {
+                title: items => {
+                  const m = monthly[items[0].dataIndex];
+                  return m ? `${m.ym}（本月結算 ${m.count} 筆｜單月 ${m.month_ret>=0?'+':''}${m.month_ret}%）` : '';
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { maxRotation: 0, minRotation: 0 }
+            },
+            y: {
+              grid: { color: '#F1F5F9' },
+              ticks: { callback: v => v + '%' }
+            }
+          }
+        }
+      });
+
+      const groups = ['多重共振', 'S1', 'S2', 'S3', 'S4'];
+      const gStats = groups.map(g => {
+        const rows = settled.filter(x => x.strategy === g);
+        const c = rows.length;
+        const w = rows.filter(x => x.net_ret > 0).length;
+        const sumR = rows.reduce((a,b) => a + b.net_ret, 0);
+        const gWin = rows.filter(x => x.net_ret > 0).reduce((a,b) => a + b.net_ret, 0);
+        const gLoss = Math.abs(rows.filter(x => x.net_ret < 0).reduce((a,b) => a + b.net_ret, 0));
+        return { g, count: c, win_rate: c ? (w/c*100).toFixed(1) : '0.0', ev: c ? +(sumR/c).toFixed(2) : 0, cum: +sumR.toFixed(2), pf: gLoss > 0 ? (gWin/gLoss).toFixed(2) : (gWin > 0 ? '∞' : '0.00') };
+      });
+
+      const ctxSt = document.getElementById('chart-perf-strat');
+      if (chartPerfStrat) chartPerfStrat.destroy();
+      chartPerfStrat = new Chart(ctxSt, {
+        type: 'bar',
+        data: {
+          labels: gStats.map(x => x.g),
+          datasets: [{ label: '單筆平均 EV (%)', data: gStats.map(x => x.ev), backgroundColor: gStats.map(x => x.ev >= 0 ? '#10B981' : '#EF4444'), borderRadius: 8 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { ticks: { callback: v => v + '%' } } } }
+      });
+
+      document.getElementById('perf-strat-table').innerHTML = `
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
+            <tr><th class="py-2 px-2">策略分類</th><th class="py-2 px-2 text-right">筆數</th><th class="py-2 px-2 text-right">勝率</th><th class="py-2 px-2 text-right">PF</th><th class="py-2 px-2 text-right">平均EV</th><th class="py-2 px-2 text-right">累積報酬</th></tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">${gStats.map(x => `
+            <tr>
+              <td class="py-2 px-2 font-semibold">${x.g}</td>
+              <td class="py-2 px-2 text-right tabular-nums">${x.count}</td>
+              <td class="py-2 px-2 text-right tabular-nums">${x.win_rate}%</td>
+              <td class="py-2 px-2 text-right tabular-nums">${x.pf}</td>
+              <td class="py-2 px-2 text-right font-bold tabular-nums ${x.ev>=0?'text-rose-600':'text-emerald-600'}">${x.ev>=0?'+':''}${x.ev}%</td>
+              <td class="py-2 px-2 text-right tabular-nums">${x.cum>=0?'+':''}${x.cum}%</td>
+            </tr>`).join('')}</tbody>
+        </table>
+      `;
+
+      renderPerfTable();
+    }
+
+    let PERF_TABLE_PAGE = 1;
+    const PERF_TABLE_PAGE_SIZE = 20;
+
+    function goPerfPage(page) {
+      PERF_TABLE_PAGE = page;
+      renderPerfTable();
+      const sBox = document.getElementById('settled-table-box');
+      if (sBox) sBox.scrollTop = 0;
+    }
+
+    function renderPerfTable() {
+      const q = (document.getElementById('perf-search')?.value || '').trim().toLowerCase();
+      const sf = document.getElementById('perf-strat-filter')?.value || 'ALL';
+      const wf = document.getElementById('perf-wl-filter')?.value || 'ALL';
+      const filtered = CURRENT_PERF_SETTLED.filter(r => {
+        if (sf !== 'ALL' && r.strategy !== sf) return false;
+        if (wf === 'WIN' && r.net_ret <= 0) return false;
+        if (wf === 'LOSS' && r.net_ret > 0) return false;
+        if (q) {
+          const hay = `${r.ticker} ${r.name} ${r.reason} ${r.strategy}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      }).slice().reverse();
+
+      const total = filtered.length;
+      const countBadge = document.getElementById('perf-table-count');
+      if (countBadge) countBadge.textContent = `${total} 筆`;
+
+      const sBox = document.getElementById('settled-table-box');
+      const pager = document.getElementById('settled-pagination');
+      if (!total) {
+        sBox.innerHTML = '<div class="text-slate-400 py-6 text-center">沒有符合查詢條件的已結算紀錄</div>';
+        if (pager) pager.innerHTML = '';
+        return;
+      }
+
+      const totalPages = Math.max(1, Math.ceil(total / PERF_TABLE_PAGE_SIZE));
+      if (PERF_TABLE_PAGE > totalPages) PERF_TABLE_PAGE = totalPages;
+      if (PERF_TABLE_PAGE < 1) PERF_TABLE_PAGE = 1;
+      const start = (PERF_TABLE_PAGE - 1) * PERF_TABLE_PAGE_SIZE;
+      const pageRows = filtered.slice(start, start + PERF_TABLE_PAGE_SIZE);
+
+      sBox.innerHTML = `<table class="w-full text-left border-collapse">
+        <thead class="bg-slate-50 text-xs text-slate-500 border-b border-slate-200 sticky top-0 z-10">
+          <tr><th class="py-2.5 px-3">買進 ➜ 出場日</th><th class="py-2.5 px-3">標的</th><th class="py-2.5 px-2">策略</th><th class="py-2.5 px-2 text-right">買 / 賣價</th><th class="py-2.5 px-2 text-right">淨報酬</th><th class="py-2.5 px-2 text-right">同期 0050</th><th class="py-2.5 px-3">原因</th></tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">${pageRows.map(r => `
+          <tr class="hover:bg-slate-50/70">
+            <td class="py-2.5 px-3 tabular-nums text-xs whitespace-nowrap">${r.buy_date} ➜ ${r.exit_date}</td>
+            <td class="py-2.5 px-3 font-semibold whitespace-nowrap">${r.ticker} ${r.name}</td>
+            <td class="py-2.5 px-2"><span class="px-2 py-0.5 rounded bg-slate-100 text-xs whitespace-nowrap">${r.strategy}</span></td>
+            <td class="py-2.5 px-2 text-right tabular-nums whitespace-nowrap">$${r.buy_price.toFixed(2)} / $${r.exit_price.toFixed(2)}</td>
+            <td class="py-2.5 px-2 text-right font-bold tabular-nums whitespace-nowrap ${r.net_ret>=0?'text-rose-600':'text-emerald-600'}">${r.net_ret>=0?'+':''}${r.net_ret.toFixed(2)}%</td>
+            <td class="py-2.5 px-2 text-right tabular-nums text-xs text-slate-500 whitespace-nowrap">${r.bm_ret!=null ? (r.bm_ret>=0?'+':'')+r.bm_ret.toFixed(2)+'%' : '—'}</td>
+            <td class="py-2.5 px-3 text-xs text-slate-500">${r.reason}</td>
+          </tr>`).join('')}</tbody></table>`;
+
+      if (pager) {
+        const end = Math.min(total, start + pageRows.length);
+        pager.innerHTML = `
+          <span>顯示第 <strong class="text-slate-700">${start + 1}–${end}</strong> 筆，共 <strong class="text-slate-700">${total}</strong> 筆</span>
+          <div class="flex items-center gap-2">
+            <button onclick="goPerfPage(${PERF_TABLE_PAGE - 1})" ${PERF_TABLE_PAGE <= 1 ? 'disabled class="px-2.5 py-1 rounded-lg border border-slate-200 text-slate-300 cursor-not-allowed"' : 'class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"'}>上一頁</button>
+            <span class="tabular-nums font-medium text-slate-700">${PERF_TABLE_PAGE} / ${totalPages}</span>
+            <button onclick="goPerfPage(${PERF_TABLE_PAGE + 1})" ${PERF_TABLE_PAGE >= totalPages ? 'disabled class="px-2.5 py-1 rounded-lg border border-slate-200 text-slate-300 cursor-not-allowed"' : 'class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"'}>下一頁</button>
+          </div>`;
+      }
+    }
+
+    function renderActiveHoldings() {
+      const box = document.getElementById('active-holdings-box');
+      const useDemo = document.getElementById('demo-holdings-toggle')?.checked;
+      const items = (LIVE_ACTIVE_HOLDINGS.length && !useDemo)
+        ? LIVE_ACTIVE_HOLDINGS
+        : (useDemo ? [
+            { buy_date: '2026-12-03', ticker: '6690.TWO', name: '安碁資訊 (示範)', strategy: 'S2', buy_price: 200.0, curr_price: 225.0, init_stop: 190.0, curr_stop: 214.0, days: 6, max_profit: 12.5, demo: true },
+            { buy_date: '2026-12-04', ticker: '2480.TW', name: '敦陽科 (示範)', strategy: 'S2+S3', buy_price: 150.0, curr_price: 147.0, init_stop: 142.5, curr_stop: 142.5, days: 5, max_profit: 1.8, demo: true },
+          ] : []);
+
+      if (!items.length) {
+        box.innerHTML = '<div class="p-4 rounded-xl bg-slate-50 text-slate-500 text-sm">目前系統無持有中部位（紀律空手保護中）。想預覽持倉畫面，可勾選右上角「👀 預覽示範持倉 (Demo)」。</div>';
+        return;
+      }
+      box.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">${items.map(r => {
+        const curP = r.curr_price || r.buy_price;
+        const tpTarget = r.buy_price * 1.10;
+        const span = Math.max(0.01, tpTarget - r.init_stop);
+        const pctPos = Math.max(0, Math.min(100, ((curP - r.init_stop) / span) * 100));
+        const pnlPct = ((curP - r.buy_price) / r.buy_price) * 100;
+        const isLocked = r.max_profit >= 10;
+        return `
+          <div onclick="openHoldingChart('${r.ticker}', ${r.buy_price}, ${r.curr_stop}, '${escapeHtml(r.name)}')" class="p-4 rounded-2xl border cursor-pointer hover:border-slate-400 hover:shadow-md transition ${r.demo ? 'border-dashed border-amber-300 bg-amber-50/30' : 'border-slate-200 bg-slate-50/50'} space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="font-bold text-slate-900">${r.ticker} ${r.name}</span>
+                <span class="ml-1.5 px-2 py-0.5 rounded bg-white border border-slate-200 text-[11px] font-semibold">${r.strategy}</span>
+                ${r.demo ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">DEMO</span>' : ''}
+              </div>
+              <span class="font-bold text-sm tabular-nums ${pnlPct>=0?'text-rose-600':'text-emerald-600'}">${pnlPct>=0?'+':''}${pnlPct.toFixed(1)}%</span>
+            </div>
+            <div class="flex items-center justify-between text-xs text-slate-500 tabular-nums">
+              <span>買進 ${r.buy_date}｜成本 $${r.buy_price.toFixed(2)}｜持有 ${r.days||0} 天</span>
+              <span class="text-blue-600 font-medium">點擊看線圖 📈</span>
+            </div>
+            <div>
+              <div class="flex justify-between text-[11px] font-medium mb-1 tabular-nums">
+                <span class="text-emerald-700">停損 $${r.curr_stop.toFixed(2)}</span>
+                <span class="${isLocked ? 'text-amber-700 font-bold' : 'text-slate-500'}">${isLocked ? '🔥 移動鎖利啟動中' : '距 +10% 鎖利線'}</span>
+                <span class="text-rose-600">目標 $${tpTarget.toFixed(2)}</span>
+              </div>
+              <div class="relative w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                <div class="h-full ${isLocked ? 'bg-gradient-to-r from-amber-400 to-rose-500' : 'bg-gradient-to-r from-emerald-400 to-blue-500'} rounded-full" style="width:${pctPos}%"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('')}</div>`;
+    }
+
+    async function openHoldingChart(ticker, buyPrice, stopPrice, name) {
+      const panel = document.getElementById('holding-chart-panel');
+      const title = document.getElementById('holding-chart-title');
+      panel.classList.remove('hidden');
+      title.textContent = `載入 ${ticker} ${name} K 線圖中...`;
+      const res = await fetch(`/api/kline/${encodeURIComponent(ticker)}?days=60`);
+      if (!res.ok) {
+        title.textContent = `無法載入 ${ticker} K 線資料`;
+        return;
+      }
+      const d = await res.json();
+      const ser = d.series || [];
+      if (!ser.length) return;
+      const dates = ser.map(x => x.date);
+      const tpPrice = +(buyPrice * 1.10).toFixed(2);
+      title.textContent = `📈 ${d.ticker} ${d.name}｜近 60 日 K 線（含成本、停損、+10% 鎖利線）`;
+      const traces = [
+        { type: 'candlestick', x: dates, open: ser.map(x=>x.open), high: ser.map(x=>x.high), low: ser.map(x=>x.low), close: ser.map(x=>x.close), name: d.ticker, increasing: { line: { color: '#EF4444' }, fillcolor: '#EF4444' }, decreasing: { line: { color: '#22C55E' }, fillcolor: '#22C55E' } },
+        { type: 'scatter', mode: 'lines', x: dates, y: ser.map(x=>x.ma5), name: '5MA', line: { color: '#3B82F6', width: 1.2 } },
+        { type: 'scatter', mode: 'lines', x: dates, y: ser.map(x=>x.ma20), name: '20MA', line: { color: '#F59E0B', width: 1.5 } },
+        { type: 'scatter', mode: 'lines', x: dates, y: ser.map(x=>x.ma60), name: '60MA', line: { color: '#10B981', width: 1.5, dash: 'dash' } },
+        { type: 'scatter', mode: 'lines', x: [dates[0], dates[dates.length-1]], y: [buyPrice, buyPrice], name: `買進 $${buyPrice}`, line: { color: '#2563EB', width: 1.8, dash: 'dashdot' } },
+        { type: 'scatter', mode: 'lines', x: [dates[0], dates[dates.length-1]], y: [stopPrice, stopPrice], name: `停損 $${stopPrice}`, line: { color: '#DC2626', width: 1.8, dash: 'dot' } },
+        { type: 'scatter', mode: 'lines', x: [dates[0], dates[dates.length-1]], y: [tpPrice, tpPrice], name: `+10%鎖利 $${tpPrice}`, line: { color: '#D97706', width: 1.5, dash: 'dot' } },
+      ];
+      Plotly.newPlot('holding-chart-canvas', traces, {
+        margin: { l: 42, r: 12, t: 10, b: 28 },
+        xaxis: { type: 'category', rangeslider: { visible: false }, nticks: 8, gridcolor: '#F1F5F9' },
+        yaxis: { gridcolor: '#F1F5F9', autorange: true },
+        legend: { orientation: 'h', y: 1.13, x: 0 },
+        hovermode: 'x unified',
+      }, { responsive: true, scrollZoom: true, displaylogo: false });
+      panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function prefillSizingFromWatchlist() {
+      const tk = document.getElementById('ps-wl-prefill').value;
+      const item = (STATE.watchlist || []).find(x => x.ticker === tk);
+      if (!item) return;
+      document.getElementById('ps-entry').value = item.est_limit_up;
+      document.getElementById('ps-stop').value = item.stop_loss;
+      calcPositionSizing();
+    }
+
+    function calcPositionSizing() {
+      const cap = parseFloat(document.getElementById('ps-capital').value || '0');
+      const slots = Math.max(1, parseInt(document.getElementById('ps-slots').value || '5', 10));
+      const riskPct = parseFloat(document.getElementById('ps-risk-pct').value || '0');
+      const entry = parseFloat(document.getElementById('ps-entry').value || '0');
+      const stop = parseFloat(document.getElementById('ps-stop').value || '0');
+      const box = document.getElementById('ps-result');
+      if (cap <= 0 || riskPct <= 0 || entry <= 0 || stop <= 0 || stop >= entry) {
+        box.innerHTML = '<div class="col-span-4 p-3 rounded-xl bg-rose-50 text-rose-700 text-xs">請確認停損價小於買進價，且各數值皆大於 0。</div>';
+        return;
+      }
+      const perSlotCap = cap / slots;
+      const maxRiskTwd = cap * (riskPct / 100.0);
+      const riskPerShare = entry - stop;
+      const sharesByRisk = Math.floor(maxRiskTwd / riskPerShare);
+      const sharesBySlot = Math.floor(perSlotCap / entry);
+      const shares = Math.min(sharesByRisk, sharesBySlot);
+      const limitBy = sharesBySlot < sharesByRisk ? `受分筆上限 (1/${slots})` : '受單筆風險上限';
+      const lots = (shares / 1000).toFixed(2);
+      const investTwd = Math.round(shares * entry);
+      const actualRiskTwd = Math.round(shares * riskPerShare);
+      const posPct = (investTwd / cap * 100).toFixed(1);
+      const slPct = ((entry - stop) / entry * 100).toFixed(2);
+
+      box.innerHTML = `
+        <div class="p-3.5 rounded-xl bg-blue-50/70 border border-blue-200"><div class="text-[11px] text-blue-700 font-semibold">建議買進股數</div><div class="text-lg font-bold text-slate-900 tabular-nums">${shares.toLocaleString()} 股</div><div class="text-[11px] text-slate-500">約 ${lots} 張｜${limitBy}</div></div>
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200"><div class="text-[11px] text-slate-500 font-semibold">預估投入金額</div><div class="text-lg font-bold text-slate-900 tabular-nums">NT$ ${investTwd.toLocaleString()}</div><div class="text-[11px] text-slate-500">佔總本金 ${posPct}% (每筆上限 NT$ ${Math.round(perSlotCap).toLocaleString()})</div></div>
+        <div class="p-3.5 rounded-xl bg-rose-50/70 border border-rose-200"><div class="text-[11px] text-rose-700 font-semibold">觸及停損實際虧損</div><div class="text-lg font-bold text-rose-700 tabular-nums">NT$ ${actualRiskTwd.toLocaleString()}</div><div class="text-[11px] text-slate-500">風險上限 NT$ ${Math.round(maxRiskTwd).toLocaleString()} (${riskPct.toFixed(1)}%)</div></div>
+        <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200"><div class="text-[11px] text-emerald-700 font-semibold">單筆停損幅度</div><div class="text-lg font-bold text-emerald-800 tabular-nums">-${slPct}%</div><div class="text-[11px] text-slate-500">每股風險 $${riskPerShare.toFixed(2)}</div></div>
+      `;
+    }
+
+    function prefillBuyFromWatchlist() {
+      const tk = document.getElementById('buy-wl-prefill').value;
+      if (!tk) return;
+      const item = (STATE.watchlist || []).find(x => x.ticker === tk);
+      if (!item) return;
+      document.getElementById('buy-tk').value = item.ticker;
+      document.getElementById('buy-nm').value = item.name;
+      document.getElementById('buy-price').value = item.est_limit_up;
+      document.getElementById('buy-sl').value = item.stop_loss;
+      if (item.strategies && item.strategies[0] && ['S1','S2','S3','S4'].includes(item.strategies[0])) {
+        document.getElementById('buy-sid').value = item.strategies[0];
+      }
+    }
+
+    async function loadMyTrades() {
+      if (!STATE.is_admin) return;
+      const res = await fetch('/api/my-trades');
+      if (!res.ok) return;
+      const data = await res.json();
+      PERF_MY_SETTLED = data.settled || [];
+      renderPerformanceView();
+      const active = data.active || [];
+      const settled = data.settled || [];
+      const sellSel = document.getElementById('sell-target');
+      if (sellSel) {
+        sellSel.innerHTML = active.length
+          ? active.map(r => `<option value="${r.id}">${r.buy_date}｜${r.ticker} ${r.name} (${r.shares}股 @ $${r.buy_price})</option>`).join('')
+          : '<option value="">目前無實際持有中部位</option>';
+      }
+      const totalPnl = settled.reduce((a, b) => a + (b.net_pnl_twd || 0), 0);
+      const sumBox = document.getElementById('my-trades-summary');
+      if (sumBox) sumBox.textContent = `實際持有中：${active.length} 筆｜已結算：${settled.length} 筆｜累積已實現淨損益：NT$ ${totalPnl>=0?'+':''}${totalPnl.toLocaleString()}`;
+      const tb = document.getElementById('my-trades-table');
+      if (!tb) return;
+      if (!active.length && !settled.length) {
+        tb.innerHTML = '<div class="text-slate-400 py-3">my_trades.json 尚無個人實際成交紀錄。</div>';
+        return;
+      }
+      tb.innerHTML = `<div class="overflow-x-auto"><table class="w-full text-left border-collapse">
+        <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
+          <tr><th class="py-2 px-2">狀態</th><th class="py-2 px-2">標的</th><th class="py-2 px-2 text-right">股數</th><th class="py-2 px-2 text-right">買 / 賣價</th><th class="py-2 px-2 text-right">淨損益 (NT$)</th><th class="py-2 px-2">備註</th></tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          ${active.map(r => `<tr><td class="py-2 px-2"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-semibold">持有中</span></td><td class="py-2 px-2 font-semibold">${r.ticker} ${r.name}</td><td class="py-2 px-2 text-right tabular-nums">${r.shares}</td><td class="py-2 px-2 text-right tabular-nums">$${r.buy_price} / —</td><td class="py-2 px-2 text-right">—</td><td class="py-2 px-2 text-slate-500">${r.note||''}</td></tr>`).join('')}
+          ${settled.map(r => `<tr><td class="py-2 px-2"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">已結算</span></td><td class="py-2 px-2 font-semibold">${r.ticker} ${r.name}</td><td class="py-2 px-2 text-right tabular-nums">${r.shares}</td><td class="py-2 px-2 text-right tabular-nums">$${r.buy_price} / $${r.exit_price}</td><td class="py-2 px-2 text-right font-bold tabular-nums ${(r.net_pnl_twd||0)>=0?'text-rose-600':'text-emerald-600'}">${(r.net_pnl_twd||0)>=0?'+':''}${(r.net_pnl_twd||0).toLocaleString()} (${r.net_ret_pct>=0?'+':''}${r.net_ret_pct}%)</td><td class="py-2 px-2 text-slate-500">${r.reason||''}</td></tr>`).join('')}
+        </tbody></table></div>`;
+    }
+
+    async function loadPortfolio() {
+      const pfSel = document.getElementById('buy-wl-prefill');
+      const psSel = document.getElementById('ps-wl-prefill');
+      const opts = (STATE.watchlist || []).map(x => `<option value="${x.ticker}">${x.code} ${x.name}｜漲停 $${x.est_limit_up} (${x.strategies.join('+')})</option>`).join('');
+      if (pfSel) pfSel.innerHTML = '<option value="">✨ 從今日觀察名單快速帶入（選填）...</option>' + opts;
+      if (psSel) psSel.innerHTML = '<option value="">✨ 從今日觀察名單帶入價位...</option>' + opts;
+      calcPositionSizing();
+
+      const res = await fetch('/api/portfolio');
+      const data = await res.json();
+      const active = data.active || [];
+      const settled = data.settled || [];
+      LIVE_ACTIVE_HOLDINGS = active;
+      PERF_OFFICIAL_SETTLED = settled;
+      renderActiveHoldings();
+      renderPerformanceView();
+      loadMyTrades();
+    }
+
+    let AUDIT_ENTRIES = [];
+    let AUDIT_FILTER = 'ALL';
+
+    async function loadSystemStatus() {
+      const grid = document.getElementById('sys-status-grid');
+      if (!grid) return;
+      try {
+        const res = await fetch('/api/system-status');
+        if (!res.ok) return;
+        const d = await res.json();
+        const f = d.files || {};
+        const schedBadge = d.launchd_loaded
+          ? '<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold">運行就緒</span>'
+          : (d.launchd_plist_exists
+            ? '<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 font-semibold">已安裝 plist</span>'
+            : '<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 font-semibold">未安裝</span>');
+        const mainBadge = d.main_running
+          ? '<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold">執行中</span>'
+          : '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold">非盤中 / 待命</span>';
+        const tdText = d.is_trading_day_today ? '今日為交易日' : '今日休市';
+        grid.innerHTML = `
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-1">
+            <div class="flex items-center justify-between"><span class="text-slate-500 font-semibold">⏰ Launchd 排程</span>${schedBadge}</div>
+            <div class="text-slate-800 font-medium">${d.launchd_detail}</div>
+            <div class="text-[11px] text-slate-400">${tdText}｜${d.now}</div>
+          </div>
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-1">
+            <div class="flex items-center justify-between"><span class="text-slate-500 font-semibold">📡 盤中監控進程</span>${mainBadge}</div>
+            <div class="text-slate-800 font-medium">main.py ${d.main_running ? '正在監控行情' : '等待下個交易日 08:30'}</div>
+            <div class="text-[11px] text-slate-400">最新 Log：${f.latest_log?.name || '—'}</div>
+          </div>
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-1">
+            <div class="text-slate-500 font-semibold">📋 觀察名單 / 審計日誌</div>
+            <div class="text-slate-800 tabular-nums">名單：${f.watchlist?.mtime || '無'}</div>
+            <div class="text-slate-600 tabular-nums text-[11px]">日誌：${f.audit_log?.mtime || '無'}</div>
+          </div>
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-1">
+            <div class="text-slate-500 font-semibold">🗄️ 全市場資料庫 / 日誌檔</div>
+            <div class="text-slate-800 tabular-nums">DB：${f.static_db?.mtime || '無'} (${f.static_db?.size_kb ? (f.static_db.size_kb/1024).toFixed(1)+' MB' : '—'})</div>
+            <div class="text-slate-600 tabular-nums text-[11px]">Log 更新：${f.latest_log?.mtime || '無'}</div>
+          </div>
+        `;
+      } catch (e) {
+        grid.innerHTML = '<div class="col-span-4 text-rose-500 py-2">無法取得系統狀態</div>';
+      }
+    }
+
+    function setAuditFilter(f) {
+      AUDIT_FILTER = f;
+      document.querySelectorAll('#audit-filter-pills .filter-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.af === f);
+      });
+      renderAuditCards();
+    }
+
+    function renderAuditCards() {
+      const box = document.getElementById('audit-cards');
+      const sumBar = document.getElementById('audit-summary-bar');
+      const total = AUDIT_ENTRIES.length;
+      const cBull = AUDIT_ENTRIES.filter(x => x.regime === 'BULL').length;
+      const cReb = AUDIT_ENTRIES.filter(x => x.regime === 'REBOUND').length;
+      const cBear = AUDIT_ENTRIES.filter(x => x.regime === 'BEAR').length;
+      const cEmpty = AUDIT_ENTRIES.filter(x => (x.new_picks || 0) === 0).length;
+      const cPicks = AUDIT_ENTRIES.reduce((a, b) => a + (b.new_picks || 0), 0);
+      if (sumBar) {
+        sumBar.innerHTML = `
+          <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-semibold tabular-nums">紀錄天數：${total} 天</span>
+          <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-semibold tabular-nums">BULL：${cBull}</span>
+          <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 font-semibold tabular-nums">REBOUND：${cReb}</span>
+          <span class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 font-semibold tabular-nums">BEAR：${cBear}</span>
+          <span class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 font-semibold tabular-nums">總進場：${cPicks} 筆｜紀律空手：${cEmpty} 天</span>
+        `;
+      }
+      const rows = AUDIT_ENTRIES.filter(e => {
+        if (AUDIT_FILTER === 'BULL' || AUDIT_FILTER === 'REBOUND' || AUDIT_FILTER === 'BEAR') return e.regime === AUDIT_FILTER;
+        if (AUDIT_FILTER === 'PICK') return (e.new_picks || 0) > 0;
+        return true;
+      });
+      if (!rows.length) {
+        box.innerHTML = '<div class="col-span-3 text-center text-slate-400 py-8 text-sm">此篩選條件下尚無每日值班日誌</div>';
+        return;
+      }
+      box.innerHTML = rows.map(e => {
+        const badge = e.regime === 'BULL' ? 'bg-emerald-50 text-emerald-700' : (e.regime === 'REBOUND' ? 'bg-amber-50 text-amber-700' : 'bg-rose-50 text-rose-700');
+        return `
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-slate-900 tabular-nums">${e.date}</span>
+              <span class="px-2 py-0.5 rounded-full text-xs font-semibold ${badge}">${e.regime}</span>
+            </div>
+            <div class="text-xs text-slate-600 tabular-nums">0050 $${e.close_0050}｜觀察 ${e.watchlist_count} 檔｜進場 ${e.new_picks} 筆</div>
+            <div class="text-xs font-medium text-slate-800">${e.note}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function loadLogs() {
+      if (!STATE.is_admin) return;
+      const sel = document.getElementById('log-file-select');
+      const lines = document.getElementById('log-lines-select')?.value || '150';
+      const chosen = sel?.value || '';
+      const out = document.getElementById('log-output');
+      const meta = document.getElementById('log-meta');
+      if (!out) return;
+      out.textContent = '讀取中...';
+      const qs = new URLSearchParams({ lines });
+      if (chosen) qs.set('file', chosen);
+      const res = await fetch('/api/logs?' + qs.toString());
+      if (!res.ok) {
+        out.textContent = res.status === 403 ? '無法讀取日誌（請確認已登入 Admin）' : `無法讀取日誌（HTTP ${res.status}）`;
+        return;
+      }
+      const d = await res.json();
+      if (sel && Array.isArray(d.files)) {
+        sel.innerHTML = d.files.map(fn => `<option value="${fn}" ${fn === d.active_file ? 'selected' : ''}>${fn}</option>`).join('');
+      }
+      if (meta) meta.textContent = `檔案：${d.active_file || '無'}｜最後更新：${d.updated_at || '—'}｜顯示最新 ${d.shown_lines || 0} / ${d.total_lines || 0} 行`;
+      out.textContent = d.content || '（日誌為空）';
+      out.scrollTop = out.scrollHeight;
+    }
+
+    async function loadAudit() {
+      loadSystemStatus();
+      const res = await fetch('/api/audit-log');
+      const data = await res.json();
+      AUDIT_ENTRIES = data.entries || [];
+      renderAuditCards();
+      loadLogs();
+    }
+
+    async function submitBuy() {
+      const payload = {
+        ticker: document.getElementById('buy-tk').value,
+        name: document.getElementById('buy-nm').value,
+        buy_date: document.getElementById('buy-date').value,
+        strategy_id: document.getElementById('buy-sid').value,
+        buy_price: parseFloat(document.getElementById('buy-price').value || '0'),
+        shares: parseInt(document.getElementById('buy-shares').value || '1000', 10),
+        stop_loss: parseFloat(document.getElementById('buy-sl').value || '0'),
+        note: document.getElementById('buy-note').value || '',
+      };
+      const res = await fetch('/api/my-trades/buy', {
+        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
+      });
+      const d = await res.json();
+      alert(res.ok ? d.message : (d.detail || '登記失敗'));
+      if (res.ok) loadMyTrades();
+    }
+
+    async function submitSell() {
+      const trade_id = document.getElementById('sell-target').value;
+      if (!trade_id) return;
+      const payload = {
+        trade_id,
+        exit_price: parseFloat(document.getElementById('sell-price').value || '0'),
+        exit_date: document.getElementById('sell-date').value,
+        reason: document.getElementById('sell-reason').value,
+      };
+      const res = await fetch('/api/my-trades/sell', {
+        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
+      });
+      const d = await res.json();
+      alert(res.ok ? d.message : (d.detail || '結算失敗'));
+      if (res.ok) loadMyTrades();
+    }
+
+    async function saveControl() {
+      const payload = {
+        trading_paused: document.getElementById('ctrl-paused').checked,
+        mute_line_broadcast: document.getElementById('ctrl-mute').checked,
+        bypass_market_filter: document.getElementById('ctrl-bypass').checked,
+        near_limit_pct: parseFloat(document.getElementById('ctrl-near').value || '7.5'),
+        max_daily_entries: parseInt(document.getElementById('ctrl-max').value || '5', 10),
+        order_mode: document.getElementById('ctrl-mode').value,
+      };
+      const res = await fetch('/api/control', {
+        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
+      });
+      if (res.ok) { alert('✅ 已即時套用控制設定！'); await initDashboard(); }
+      else { const e = await res.json(); alert(e.detail || '失敗'); }
+    }
+
+    async function runTests() {
+      const pre = document.getElementById('test-output');
+      pre.classList.remove('hidden');
+      pre.textContent = '正在執行系統回歸健檢...';
+      const res = await fetch('/api/tests/run', { method: 'POST' });
+      const d = await res.json();
+      pre.textContent = d.output || d.detail || '完成';
+    }
+
+    initDashboard();
+  </script>
+</body>
+</html>

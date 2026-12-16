@@ -1,0 +1,33 @@
+# 敏感憑證、金鑰與訂閱者個資
+.env
+.env.*
+Sinopac.pfx
+*.pfx
+*.pem
+*.key
+data/subscribers.txt
+
+# 連線與系統執行紀錄
+shioaji.log
+*.log
+logs/
+intraday_alerts.txt
+latest_scan.txt
+
+# 大型歷史資料庫、圖片輸出、執行期暫存與舊版封存（含早期測試金鑰與訂閱名單）
+backup/
+research/legacy/
+research/legacy_data/
+research/scratch/
+data/*.pkl
+!data/sim_signals_cache.pkl
+data/my_trades.json
+data/runtime_control.json
+data/notified_alerts_today.json
+static/*.png
+
+# Python 編譯與系統暫存
+__pycache__/
+*.py[cod]
+.DS_Store
+.venv/

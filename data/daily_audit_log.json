@@ -1,0 +1,54 @@
+{
+    "2026-12-10": {
+        "date": "2026-12-10",
+        "regime": "BEAR",
+        "close_0050": 91.1,
+        "ma20_0050": 94.13,
+        "ma60_0050": 103.48,
+        "watchlist_count": 24,
+        "new_picks": 0,
+        "settled_today": 0,
+        "active_holdings": 0,
+        "note": "🔴 大盤空頭警戒，紀律空手保護資金",
+        "updated_at": "2026-12-10 14:32:41"
+    },
+    "2026-12-11": {
+        "date": "2026-12-11",
+        "regime": "BEAR",
+        "close_0050": 86.15,
+        "ma20_0050": 93.36,
+        "ma60_0050": 103.08,
+        "watchlist_count": 27,
+        "new_picks": 0,
+        "settled_today": 0,
+        "active_holdings": 0,
+        "note": "🔴 大盤空頭警戒，紀律空手保護資金",
+        "updated_at": "2026-12-11 14:32:37"
+    },
+    "2026-12-14": {
+        "date": "2026-12-14",
+        "regime": "BEAR",
+        "close_0050": 87.05,
+        "ma20_0050": 92.32,
+        "ma60_0050": 102.47,
+        "watchlist_count": 20,
+        "new_picks": 0,
+        "settled_today": 0,
+        "active_holdings": 0,
+        "note": "🔴 大盤空頭警戒，紀律空手保護資金",
+        "updated_at": "2026-12-14 14:32:50"
+    },
+    "2026-12-15": {
+        "date": "2026-12-15",
+        "regime": "BEAR",
+        "close_0050": 85.0,
+        "ma20_0050": 91.87,
+        "ma60_0050": 102.12,
+        "watchlist_count": 31,
+        "new_picks": 0,
+        "settled_today": 0,
+        "active_holdings": 0,
+        "note": "🔴 大盤空頭警戒，紀律空手保護資金",
+        "updated_at": "2026-12-15 14:32:23"
+    }
+}

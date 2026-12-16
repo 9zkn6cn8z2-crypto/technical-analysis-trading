@@ -1,0 +1,404 @@
+{
+    "1476.TW": {
+        "ticker": "1476.TW",
+        "name": "1476.TW",
+        "base_date": "2026-12-07",
+        "today_close": 365.0,
+        "est_limit_up": 401.5,
+        "strategies": [
+            {
+                "id": "S2",
+                "name": "S2_絕對淨空",
+                "stop_loss": 383.07,
+                "reason": "半年頸線($401.00)沉澱完畢，攻上漲停即完成突破大底"
+            },
+            {
+                "id": "S3",
+                "name": "S3_達瓦斯箱體",
+                "stop_loss": 384.96,
+                "reason": "達瓦斯箱體沉澱 12 天(頂部$401.00)，今日攻上漲停($401.5)即刻突破"
+            }
+        ]
+    },
+    "6782.TW": {
+        "ticker": "6782.TW",
+        "name": "6782.TW",
+        "base_date": "2026-12-07",
+        "today_close": 315.5,
+        "est_limit_up": 347.0,
+        "strategies": [
+            {
+                "id": "S1",
+                "name": "S1_拉回淨空",
+                "stop_loss": 329.65,
+                "reason": "N字拉回守穩(低點$305.00)，今日攻上漲停($347.0)即刻發動反彈點火 [⚠️漲停將超乖離16.4%，留意盤中未漲停前點火]"
+            },
+            {
+                "id": "S4",
+                "name": "S4_母子壓縮",
+                "stop_loss": 329.65,
+                "reason": "母K壓縮沉澱 4 天，今日攻上漲停($347.0)即刻突破母K高點($333.00)"
+            }
+        ]
+    },
+    "1216.TW": {
+        "ticker": "1216.TW",
+        "name": "1216.TW",
+        "base_date": "2026-12-07",
+        "today_close": 75.7,
+        "est_limit_up": 83.2,
+        "strategies": [
+            {
+                "id": "S3",
+                "name": "S3_達瓦斯箱體",
+                "stop_loss": 79.3,
+                "reason": "達瓦斯箱體沉澱 22 天(頂部$82.60)，今日攻上漲停($83.2)即刻突破"
+            }
+        ]
+    },
+    "1477.TW": {
+        "ticker": "1477.TW",
+        "name": "1477.TW",
+        "base_date": "2026-12-07",
+        "today_close": 249.5,
+        "est_limit_up": 274.0,
+        "strategies": [
+            {
+                "id": "S1",
+                "name": "S1_拉回淨空",
+                "stop_loss": 260.3,
+                "reason": "N字拉回守穩(低點$247.50)，今日攻上漲停($274.0)即刻發動反彈點火 [⚠️漲停將超乖離17.0%，留意盤中未漲停前點火]"
+            }
+        ]
+    },
+    "2033.TW": {
+        "ticker": "2033.TW",
+        "name": "2033.TW",
+        "base_date": "2026-12-07",
+        "today_close": 65.7,
+        "est_limit_up": 72.2,
+        "strategies": [
+            {
+                "id": "S3",
+                "name": "S3_達瓦斯箱體",
+                "stop_loss": 68.59,
+                "reason": "達瓦斯箱體沉澱 7 天(頂部$70.50)，今日攻上漲停($72.2)即刻突破"
+            }
+        ]
+    },
+    "2049.TW": {
+        "ticker": "2049.TW",
+        "name": "2049.TW",
+        "base_date": "2026-12-07",
+        "today_close": 302.5,
+        "est_limit_up": 332.5,
+        "strategies": [
+            {
+                "id": "S4",
+                "name": "S4_母子壓縮",
+                "stop_loss": 315.88,
+                "reason": "母K壓縮沉澱 4 天，今日攻上漲停($332.5)即刻突破母K高點($322.50)"
+            }
+        ]
+    },
+    "2355.TW": {
+        "ticker": "2355.TW",
+        "name": "2355.TW",
+        "base_date": "2026-12-07",
+        "today_close": 67.0,
+        "est_limit_up": 73.7,
+        "strategies": [
+            {
+                "id": "S1",
+                "name": "S1_拉回淨空",
+                "stop_loss": 70.02,
+                "reason": "N字拉回守穩(低點$66.30)，今日攻上漲停($73.7)即刻發動反彈點火 [⚠️漲停將超乖離18.5%，留意盤中未漲停前點火]"
+            }
+        ]
+    },
+    "2412.TW": {
+        "ticker": "2412.TW",
+        "name": "2412.TW",
+        "base_date": "2026-12-07",
+        "today_close": 166.0,
+        "est_limit_up": 182.5,
+        "strategies": [
+            {
+                "id": "S2",
+                "name": "S2_絕對淨空",
+                "stop_loss": 173.38,
+                "reason": "半年頸線($171.00)沉澱完畢，攻上漲停即完成突破大底"
+            }
+        ]
+    },
+    "2468.TW": {
+        "ticker": "2468.TW",
+        "name": "2468.TW",
+        "base_date": "2026-12-07",
+        "today_close": 72.5,
+        "est_limit_up": 79.7,
+        "strategies": [
+            {
+                "id": "S1",
+                "name": "S1_拉回淨空",
+                "stop_loss": 75.72,
+                "reason": "N字拉回守穩(低點$71.60)，今日攻上漲停($79.7)即刻發動反彈點火"
+            }
+        ]
+    },
+    "2548.TW": {
+        "ticker": "2548.TW",
+        "name": "2548.TW",
+        "base_date": "2026-12-07",
+        "today_close": 97.7,
+        "est_limit_up": 107.0,
+        "strategies": [
+            {
+                "id": "S2",
+                "name": "S2_絕對淨空",
+                "stop_loss": 101.65,
+                "reason": "半年頸線($97.80)沉澱完畢，攻上漲停即完成突破大底"
+            }
+        ]
+    },
+    "2597.TW": {
+        "ticker": "2597.TW",
+        "name": "2597.TW",
+        "base_date": "2026-12-07",
+        "today_close": 195.5,
+        "est_limit_up": 215.0,
+        "strategies": [
+            {
+                "id": "S2",
+                "name": "S2_絕對淨空",
+                "stop_loss": 204.25,
+                "reason": "半年頸線($198.00)沉澱完畢，攻上漲停即完成突破大底"
+            }
+        ]
+    },
+    "2603.TW": {
+        "ticker": "2603.TW",
+        "name": "2603.TW",
+        "base_date": "2026-12-07",
+        "today_close": 260.0,
+        "est_limit_up": 286.0,
+        "strategies": [
+            {
+                "id": "S2",
+                "name": "S2_絕對淨空",
+                "stop_loss": 271.7,
+                "reason": "半年頸線($264.50)沉澱完畢，攻上漲停即完成突破大底"
+            }
+        ]
+    },
+    "3105.TWO": {
+        "ticker": "3105.TWO",
+        "name": "3105.TWO",
+        "base_date": "2026-12-07",
+        "today_close": 526.0,
+        "est_limit_up": 578.0,
+        "strategies": [
+            {
+                "id": "S1",
+                "name": "S1_拉回淨空",
+                "stop_loss": 549.1,
+                "reason": "N字拉回守穩(低點$526.00)，今日攻上漲停($578.0)即刻發動反彈點火 [⚠️漲停將超乖離16.6%，留意盤中未漲停前點火]"
+            }
+        ]
+    },
+    "3147.TWO": {
+        "ticker": "3147.TWO",
+        "name": "3147.TWO",
+        "base_date": "2026-12-07",
+        "today_close": 294.0,
+        "est_limit_up": 323.0,
+        "strategies": [
+            {
+                "id": "S4",
+                "name": "S4_母子壓縮",
+                "stop_loss": 306.85,
+                "reason": "母K壓縮沉澱 4 天，今日攻上漲停($323.0)即刻突破母K高點($302.00)"
+            }
+        ]
+    },
+    "3227.TWO": {
+        "ticker": "3227.TWO",
+        "name": "3227.TWO",
+        "base_date": "2026-12-07",
+        "today_close": 184.5,
+        "est_limit_up": 202.5,
+        "strategies": [
+            {
+                "id": "S1",
+                "name": "S1_拉回淨空",
+                "stop_loss": 192.38,
+                "reason": "N字拉回守穩(低點$182.50)，今日攻上漲停($202.5)即刻發動反彈點火"
+            }
+        ]
+    },
+    "3293.TWO": {
+        "ticker": "3293.TWO",
+        "name": "3293.TWO",
+        "base_date": "2026-12-07",
+        "today_close": 802.0,
+        "est_limit_up": 882.0,
+        "strategies": [
+            {
+                "id": "S1",
+                "name": "S1_拉回淨空",
+                "stop_loss": 837.9,
+                "reason": "N字拉回守穩(低點$787.00)，今日攻上漲停($882.0)即刻發動反彈點火"
+            }
+        ]
+    },
+    "3491.TWO": {
+        "ticker": "3491.TWO",
+        "name": "3491.TWO",
+        "base_date": "2026-12-07",
+        "today_close": 1470.0,
+        "est_limit_up": 1615.0,
+        "strategies": [
+            {
+                "id": "S1",
+                "name": "S1_拉回淨空",
+                "stop_loss": 1534.25,
+                "reason": "N字拉回守穩(低點$1460.00)，今日攻上漲停($1615.0)即刻發動反彈點火"
+            }
+        ]
+    },
+    "3661.TW": {
+        "ticker": "3661.TW",
+        "name": "3661.TW",
+        "base_date": "2026-12-07",
+        "today_close": 4085.0,
+        "est_limit_up": 4490.0,
+        "strategies": [
+            {
+                "id": "S1",
+                "name": "S1_拉回淨空",
+                "stop_loss": 4265.5,
+                "reason": "N字拉回守穩(低點$3885.00)，今日攻上漲停($4490.0)即刻發動反彈點火 [⚠️漲停將超乖離16.8%，留意盤中未漲停前點火]"
+            }
+        ]
+    },
+    "3715.TW": {
+        "ticker": "3715.TW",
+        "name": "3715.TW",
+        "base_date": "2026-12-07",
+        "today_close": 145.5,
+        "est_limit_up": 160.0,
+        "strategies": [
+            {
+                "id": "S1",
+                "name": "S1_拉回淨空",
+                "stop_loss": 152.0,
+                "reason": "N字拉回守穩(低點$144.00)，今日攻上漲停($160.0)即刻發動反彈點火"
+            }
+        ]
+    },
+    "4916.TW": {
+        "ticker": "4916.TW",
+        "name": "4916.TW",
+        "base_date": "2026-12-07",
+        "today_close": 103.0,
+        "est_limit_up": 113.0,
+        "strategies": [
+            {
+                "id": "S1",
+                "name": "S1_拉回淨空",
+                "stop_loss": 107.35,
+                "reason": "N字拉回守穩(低點$99.60)，今日攻上漲停($113.0)即刻發動反彈點火"
+            }
+        ]
+    },
+    "5457.TWO": {
+        "ticker": "5457.TWO",
+        "name": "5457.TWO",
+        "base_date": "2026-12-07",
+        "today_close": 30.75,
+        "est_limit_up": 33.8,
+        "strategies": [
+            {
+                "id": "S1",
+                "name": "S1_拉回淨空",
+                "stop_loss": 32.11,
+                "reason": "N字拉回守穩(低點$27.70)，今日攻上漲停($33.8)即刻發動反彈點火 [⚠️漲停將超乖離27.4%，留意盤中未漲停前點火]"
+            }
+        ]
+    },
+    "6150.TWO": {
+        "ticker": "6150.TWO",
+        "name": "6150.TWO",
+        "base_date": "2026-12-07",
+        "today_close": 77.6,
+        "est_limit_up": 85.3,
+        "strategies": [
+            {
+                "id": "S1",
+                "name": "S1_拉回淨空",
+                "stop_loss": 81.03,
+                "reason": "N字拉回守穩(低點$77.50)，今日攻上漲停($85.3)即刻發動反彈點火"
+            }
+        ]
+    },
+    "6190.TWO": {
+        "ticker": "6190.TWO",
+        "name": "6190.TWO",
+        "base_date": "2026-12-07",
+        "today_close": 68.2,
+        "est_limit_up": 75.0,
+        "strategies": [
+            {
+                "id": "S1",
+                "name": "S1_拉回淨空",
+                "stop_loss": 71.25,
+                "reason": "N字拉回守穩(低點$66.30)，今日攻上漲停($75.0)即刻發動反彈點火"
+            }
+        ]
+    },
+    "6667.TWO": {
+        "ticker": "6667.TWO",
+        "name": "6667.TWO",
+        "base_date": "2026-12-07",
+        "today_close": 257.0,
+        "est_limit_up": 282.5,
+        "strategies": [
+            {
+                "id": "S1",
+                "name": "S1_拉回淨空",
+                "stop_loss": 268.38,
+                "reason": "N字拉回守穩(低點$243.50)，今日攻上漲停($282.5)即刻發動反彈點火 [⚠️漲停將超乖離15.6%，留意盤中未漲停前點火]"
+            }
+        ]
+    },
+    "6925.TWO": {
+        "ticker": "6925.TWO",
+        "name": "6925.TWO",
+        "base_date": "2026-12-07",
+        "today_close": 122.0,
+        "est_limit_up": 134.0,
+        "strategies": [
+            {
+                "id": "S1",
+                "name": "S1_拉回淨空",
+                "stop_loss": 127.3,
+                "reason": "N字拉回守穩(低點$121.50)，今日攻上漲停($134.0)即刻發動反彈點火 [⚠️漲停將超乖離16.1%，留意盤中未漲停前點火]"
+            }
+        ]
+    },
+    "8299.TWO": {
+        "ticker": "8299.TWO",
+        "name": "8299.TWO",
+        "base_date": "2026-12-07",
+        "today_close": 1750.0,
+        "est_limit_up": 1925.0,
+        "strategies": [
+            {
+                "id": "S1",
+                "name": "S1_拉回淨空",
+                "stop_loss": 1828.75,
+                "reason": "N字拉回守穩(低點$1615.00)，今日攻上漲停($1925.0)即刻發動反彈點火 [⚠️漲停將超乖離17.8%，留意盤中未漲停前點火]"
+            }
+        ]
+    }
+}

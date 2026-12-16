@@ -1,0 +1,121 @@
+{
+  "period": "2019-12-11 ~ 2026-12-11",
+  "trading_days": 1695,
+  "generated_at": "2026-12-11 23:19:43",
+  "by_regime": {
+    "BULL": {
+      "S1": {
+        "count": 1145,
+        "wins": 457,
+        "win_rate": 39.9,
+        "avg_ev": 1.85,
+        "pf": 1.59,
+        "cum_ret": 2112.65,
+        "max_loss": -13.88
+      },
+      "S2": {
+        "count": 1784,
+        "wins": 723,
+        "win_rate": 40.5,
+        "avg_ev": 3.36,
+        "pf": 2.13,
+        "cum_ret": 5999.28,
+        "max_loss": -11.3
+      },
+      "S3": {
+        "count": 1233,
+        "wins": 479,
+        "win_rate": 38.8,
+        "avg_ev": 3.16,
+        "pf": 1.97,
+        "cum_ret": 3893.62,
+        "max_loss": -12.72
+      },
+      "S4": {
+        "count": 1126,
+        "wins": 426,
+        "win_rate": 37.8,
+        "avg_ev": 2.26,
+        "pf": 1.75,
+        "cum_ret": 2541.31,
+        "max_loss": -11.97
+      }
+    },
+    "REBOUND": {
+      "S1": {
+        "count": 84,
+        "wins": 19,
+        "win_rate": 22.6,
+        "avg_ev": -2.03,
+        "pf": 0.52,
+        "cum_ret": -170.37,
+        "max_loss": -12.73
+      },
+      "S2": {
+        "count": 71,
+        "wins": 26,
+        "win_rate": 36.6,
+        "avg_ev": 0.85,
+        "pf": 1.28,
+        "cum_ret": 60.28,
+        "max_loss": -9.17
+      },
+      "S3": {
+        "count": 47,
+        "wins": 15,
+        "win_rate": 31.9,
+        "avg_ev": 1.26,
+        "pf": 1.34,
+        "cum_ret": 59.04,
+        "max_loss": -9.17
+      },
+      "S4": {
+        "count": 66,
+        "wins": 23,
+        "win_rate": 34.8,
+        "avg_ev": -0.48,
+        "pf": 0.85,
+        "cum_ret": -31.71,
+        "max_loss": -12.16
+      }
+    },
+    "BEAR": {
+      "S1": {
+        "count": 115,
+        "wins": 28,
+        "win_rate": 24.3,
+        "avg_ev": -1.29,
+        "pf": 0.69,
+        "cum_ret": -148.29,
+        "max_loss": -20.26
+      },
+      "S2": {
+        "count": 127,
+        "wins": 43,
+        "win_rate": 33.9,
+        "avg_ev": 1.52,
+        "pf": 1.43,
+        "cum_ret": 192.53,
+        "max_loss": -10.4
+      },
+      "S3": {
+        "count": 109,
+        "wins": 23,
+        "win_rate": 21.1,
+        "avg_ev": -1.21,
+        "pf": 0.71,
+        "cum_ret": -132.33,
+        "max_loss": -6.43
+      },
+      "S4": {
+        "count": 84,
+        "wins": 31,
+        "win_rate": 36.9,
+        "avg_ev": 1.18,
+        "pf": 1.37,
+        "cum_ret": 98.93,
+        "max_loss": -10.4
+      }
+    }
+  }
+}

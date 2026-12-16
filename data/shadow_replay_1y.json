@@ -1,0 +1,34 @@
+{
+  "period": "2025-12-29 ~ 2026-12-16",
+  "trading_days": 233,
+  "total_gt": 915,
+  "total_live_1332": 915,
+  "total_missed": 0,
+  "total_extra": 0,
+  "lu_total": 566,
+  "lu_premarket_hits": 561,
+  "lu_recall_pct": 99.12,
+  "missed_lu_details": [
+    {
+      "date": "2026-03-27",
+      "ticker": "3221.TWO"
+    },
+    {
+      "date": "2026-04-16",
+      "ticker": "5340.TWO"
+    },
+    {
+      "date": "2026-05-04",
+      "ticker": "1514.TW"
+    },
+    {
+      "date": "2026-05-07",
+      "ticker": "6244.TWO"
+    },
+    {
+      "date": "2026-06-03",
+      "ticker": "3211.TWO"
+    }
+  ],
+  "elapsed_sec": 419.9
+}

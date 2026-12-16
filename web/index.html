@@ -262,7 +262,7 @@
           <img src="/assets/stickers/crown.png" class="w-14 h-14 shrink-0" />
           <div>
             <h2 class="text-lg font-bold text-slate-900">策略實證中心與多變數回測沙盒</h2>
-            <p class="text-sm text-slate-600">使用全市場 1,987 檔近 180 日真實 K 線＋7 年完整實證，驗證三大市場氣象與各項風控參數</p>
+            <p id="research-hero-sub" class="text-sm text-slate-600">使用全市場 2,067 檔（含 FinMind 下市櫃標的）跨週期動態流動性實證＋近 180 日即時沙盒，驗證三大市場氣象與各項風控參數</p>
           </div>
         </div>
         <span class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -1339,6 +1339,8 @@
           const yrs = ((d1 - d0) / (365.25 * 86400 * 1000)).toFixed(1).replace(/\.0$/, '');
           const btnFull = document.getElementById('btn-period-full');
           if (btnFull) btnFull.textContent = `${yrs}年完整 (${parts[0].slice(0,4)}~${parts[1].slice(0,4)})`;
+          const heroSub = document.getElementById('research-hero-sub');
+          if (heroSub) heroSub.textContent = `使用全市場 ${(r.summary_10y.universe_count||2067).toLocaleString()} 檔（含 FinMind 下市櫃 ${r.summary_10y.delisted_count||0} 檔）${yrs} 年動態流動性實證＋近 180 日即時沙盒，驗證三大市場氣象與各項風控參數`;
         }
         const yrSel = document.getElementById('regime-year-select');
         const yrsList = Object.keys(r.summary_10y.by_year || {}).sort().reverse();
@@ -1349,8 +1351,8 @@
       }
       selectPlaybook('S1');
       renderShadowReplay(r.shadow_replay || []);
-      if (r.sim_default || r.summary_7y) {
-        renderResearchCards(r.sim_default?.by_strategy || {}, r.playbook || [], r.summary_7y);
+      if (r.sim_default || r.summary_10y) {
+        renderResearchCards(r.sim_default?.by_strategy || {}, r.playbook || [], r.summary_10y);
         if (r.sim_default) renderWhatIfResult(r.sim_default);
         switchRegimeChart(STATE.currentRegimeChart || 'BULL');
       } else {
@@ -1358,17 +1360,17 @@
       }
     }
 
-    function renderResearchCards(byStrat, playbook, summary7y) {
+    function renderResearchCards(byStrat, playbook, summary10y) {
       const box = document.getElementById('research-strat-cards');
       const colors = { S1: 'text-blue-600', S2: 'text-rose-600', S3: 'text-purple-600', S4: 'text-amber-600' };
-      const bull7y = summary7y?.by_regime?.BULL;
-      const reb7y = summary7y?.by_regime?.REBOUND;
+      const bull5y = summary10y?.by_horizon?.['5y']?.BULL;
+      const reb5y = summary10y?.by_horizon?.['5y']?.REBOUND;
       box.innerHTML = (playbook || []).map(p => {
         let st = byStrat[p.id] || { count: 0, win_rate: 0, avg_ev: 0, pf: 0 };
         let label = `近180日 ${st.count} 筆`;
-        if (bull7y && bull7y[p.id]) {
-          const b = bull7y[p.id];
-          const rb = reb7y ? reb7y[p.id] : null;
+        if (bull5y && bull5y[p.id]) {
+          const b = bull5y[p.id];
+          const rb = reb5y ? reb5y[p.id] : null;
           if ((p.id === 'S2' || p.id === 'S3') && rb) {
             const cnt = b.count + rb.count;
             const wins = b.wins + rb.wins;
@@ -1379,10 +1381,10 @@
               avg_ev: cnt ? (cum / cnt).toFixed(2) : 0,
               pf: b.pf,
             };
-            label = `7年多頭+反彈 ${cnt} 筆`;
+            label = `5年多頭+反彈 ${cnt} 筆`;
           } else {
             st = b;
-            label = `7年多頭 ${b.count} 筆`;
+            label = `5年多頭 ${b.count} 筆`;
           }
         }
         return `
@@ -1529,7 +1531,7 @@
       if (!STATE.research) STATE.research = {};
       if (!STATE.research.sim_default) {
         STATE.research.sim_default = d;
-        renderResearchCards(d.by_strategy || {}, STATE.research.playbook || []);
+        renderResearchCards(d.by_strategy || {}, STATE.research.playbook || [], STATE.research.summary_10y);
         switchRegimeChart(STATE.currentRegimeChart || 'BULL');
       }
       renderWhatIfResult(d);

@@ -20,6 +20,7 @@ research/legacy/
 research/legacy_data/
 research/scratch/
 research/delisted_patch_10y_cache.pkl
+research/signals_10y_floor20m.pkl
 data/*.pkl
 !data/sim_signals_cache.pkl
 data/my_trades.json

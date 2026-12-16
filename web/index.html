@@ -1425,7 +1425,7 @@
         regData = s10.by_horizon[period][reg];
         const tag = period === 'full' ? `11.5年動態 (${s10.period})` : (period === '10y' ? '近10年動態' : '近5年動態');
         labelTxt = `${tag} 單筆淨期望值 (%)`;
-        periodBadge = `<span class="text-[11px] font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full">🏛️ ${tag}｜前15%流動性・含${s10.delisted_count||0}檔下市櫃</span>`;
+        periodBadge = `<span class="text-[11px] font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full">🏛️ ${tag}｜平滑前20% (60日均)・含${s10.delisted_count||0}檔下市櫃</span>`;
       } else if (period === '7y' && s7?.by_regime?.[reg]) {
         regData = s7.by_regime[reg];
         labelTxt = '7年單筆淨期望值 (%)';

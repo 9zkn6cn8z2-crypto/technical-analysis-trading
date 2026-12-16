@@ -187,6 +187,61 @@ def adjust_df_by_reference_price(df: pd.DataFrame, ref_price: float) -> Tuple[pd
     return adj_df, True
 
 
+def compute_dynamic_min_turnover(local_db: dict, fallback: Optional[float] = None) -> float:
+    """
+    計算 T-1 零未來函數動態流動性門檻：
+    取全市場 20 日均成交值前 20% (80 分位) 與近 60 日均線之較低值，下限 3,000 萬。
+    """
+    import numpy as np
+    import config
+    if fallback is None:
+        fallback = config.MIN_TURNOVER
+    if not local_db:
+        return float(fallback)
+    daily_vals: Dict[str, List[float]] = {}
+    for tk, df in local_db.items():
+        if tk == MARKET_TICKER or df is None or len(df) < 25:
+            continue
+        try:
+            tail = df.tail(85)
+            vma20 = tail['Volume'].rolling(20).mean()
+            tv20 = (tail['Close'] * vma20).dropna().tail(60)
+            for dt_idx, val in tv20.items():
+                if val > 0:
+                    daily_vals.setdefault(str(dt_idx)[:10], []).append(float(val))
+        except Exception:
+            continue
+    if not daily_vals:
+        return float(fallback)
+    dates_sorted = sorted(daily_vals.keys())[-60:]
+    p80s = []
+    for ds in dates_sorted:
+        vals = daily_vals[ds]
+        if len(vals) >= 20:
+            p80s.append(max(30_000_000.0, float(np.percentile(vals, 80))))
+    if not p80s:
+        return float(fallback)
+    return round(min(p80s[-1], float(np.mean(p80s))), 2)
+
+
+def apply_dynamic_turnover(val: float) -> float:
+    """同步套用動態成交值門檻至 config 與 S1~S4 策略模組"""
+    import config
+    import strategies.s1_pullback as s1_mod
+    import strategies.s2_breakout as s2_mod
+    import strategies.s3_box as s3_mod
+    import strategies.s4_master_candle as s4_mod
+    v = float(val)
+    config.MIN_TURNOVER = v
+    globals()['MIN_TURNOVER'] = v
+    s1_mod.MIN_TURNOVER = v
+    s2_mod.MIN_TURNOVER = v
+    s2_mod.S2_CONFIG['MIN_TURNOVER'] = v
+    s3_mod.MIN_TURNOVER = v
+    s4_mod.MIN_TURNOVER = v
+    return v
+
+
 def run_premarket_screener(bypass_market: Optional[bool] = None) -> Tuple[dict, str]:
     """
     盤前預篩漏斗總調度
@@ -215,6 +270,8 @@ def run_premarket_screener(bypass_market: Optional[bool] = None) -> Tuple[dict, 
     sample_df = local_db.get(MARKET_TICKER, next(iter(local_db.values())))
     latest_db_date = sample_df.index[-1].strftime('%Y-%m-%d')
     print(f"📦 1. 成功載入母體資料庫：共 {len(local_db)} 檔 (基準資料日：{latest_db_date})")
+    dyn_tv = apply_dynamic_turnover(compute_dynamic_min_turnover(local_db))
+    print(f"💧 [動態流動性門檻 T-1] min(昨日p80, 60日均) = ${dyn_tv/1e8:.2f} 億")
 
     # 檢查三段式大盤氣象濾網：
     # 1) 0050 >= 60MA：多頭軌道（S1~S4 全開，即使 < 20MA 也不停火）

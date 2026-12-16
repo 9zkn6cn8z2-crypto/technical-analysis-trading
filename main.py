@@ -294,7 +294,12 @@ def run_full_market_snapshot_scan(
     import pickle
     import pandas as pd
     from core.intraday_sniper import fetch_full_market_snapshots
-    from core.screener import fetch_stock_names, adjust_df_by_reference_price
+    from core.screener import (
+        fetch_stock_names,
+        adjust_df_by_reference_price,
+        compute_dynamic_min_turnover,
+        apply_dynamic_turnover,
+    )
     from strategies.base import calculate_base_indicators
     from strategies.s1_pullback import check_s1_signal
     from strategies.s2_breakout import check_s2_signal
@@ -310,6 +315,9 @@ def run_full_market_snapshot_scan(
 
     with open(config.STATIC_DB_FILE, 'rb') as f:
         local_db = pickle.load(f)
+
+    dyn_tv = apply_dynamic_turnover(compute_dynamic_min_turnover(local_db))
+    print(f"💧 [動態流動性門檻 T-1] min(昨日p80, 60日均) = ${dyn_tv/1e8:.2f} 億")
 
     all_tickers = list(local_db.keys())
     quotes = fetch_full_market_snapshots(all_tickers)

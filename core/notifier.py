@@ -37,8 +37,19 @@ from strategies.base import calculate_base_indicators, extract_atr_zigzag_points
 # 初始化 LINE SDK
 line_bot_api = LineBotApi(LINE_CHANNEL_ACCESS_TOKEN) if LINE_CHANNEL_ACCESS_TOKEN else None
 
-# 設定中文字型
-plt.rcParams['font.sans-serif'] = ['PingFang TC', 'Arial Unicode MS', 'Heiti TC', 'sans-serif']
+# 設定中文字型 (優先載入專案內建開源 Noto Sans TC，支援 Linux/Render 雲端無豆腐字)
+_font_families = ['PingFang TC', 'Arial Unicode MS', 'Heiti TC', 'Noto Sans CJK TC', 'sans-serif']
+try:
+    from matplotlib import font_manager as _fm
+    from config import BASE_DIR as _BASE_DIR
+    _noto_path = os.path.join(_BASE_DIR, 'fonts', 'NotoSansTC.ttf')
+    if os.path.exists(_noto_path) and os.path.getsize(_noto_path) > 100_000:
+        _fm.fontManager.addfont(_noto_path)
+        _noto_name = _fm.FontProperties(fname=_noto_path).get_name()
+        _font_families.insert(0, _noto_name)
+except Exception:
+    pass
+plt.rcParams['font.sans-serif'] = _font_families
 plt.rcParams['axes.unicode_minus'] = False
 
 # =====================================================================

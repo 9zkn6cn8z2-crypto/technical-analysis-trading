@@ -2,8 +2,121 @@
   "date": "2026-12-17",
   "regime": "BEAR",
   "confirm_1332": {
-    "updated_at": "13:42:46",
-    "non_limit_up": [],
-    "limit_up": []
+    "updated_at": "13:45:46",
+    "non_limit_up": [
+      {
+        "ticker": "1477.TW",
+        "code": "1477",
+        "name": "聚陽",
+        "strategies": [
+          "S4"
+        ],
+        "resonance_tag": "【S4_母子壓縮】",
+        "price": 297.5,
+        "pct": 7.79,
+        "stop_loss": 282.62,
+        "is_limit_up": false
+      },
+      {
+        "ticker": "8415.TWO",
+        "code": "8415",
+        "name": "大國鋼",
+        "strategies": [
+          "S1"
+        ],
+        "resonance_tag": "【S1_拉回淨空】",
+        "price": 53.6,
+        "pct": 5.51,
+        "stop_loss": 50.92,
+        "is_limit_up": false
+      }
+    ],
+    "limit_up": [
+      {
+        "ticker": "3022.TW",
+        "code": "3022",
+        "name": "威強電",
+        "strategies": [
+          "S4"
+        ],
+        "resonance_tag": "【S4_母子壓縮】",
+        "price": 87.3,
+        "pct": 9.95,
+        "stop_loss": 82.93,
+        "is_limit_up": true
+      },
+      {
+        "ticker": "8234.TWO",
+        "code": "8234",
+        "name": "新漢",
+        "strategies": [
+          "S4"
+        ],
+        "resonance_tag": "【S4_母子壓縮】",
+        "price": 71.3,
+        "pct": 9.86,
+        "stop_loss": 67.74,
+        "is_limit_up": true
+      }
+    ]
+  },
+  "scan_1320": {
+    "updated_at": "13:45:46",
+    "non_limit_up": [
+      {
+        "ticker": "1477.TW",
+        "code": "1477",
+        "name": "聚陽",
+        "strategies": [
+          "S4"
+        ],
+        "resonance_tag": "【S4_母子壓縮】",
+        "price": 297.5,
+        "pct": 7.79,
+        "stop_loss": 282.62,
+        "is_limit_up": false
+      },
+      {
+        "ticker": "8415.TWO",
+        "code": "8415",
+        "name": "大國鋼",
+        "strategies": [
+          "S1"
+        ],
+        "resonance_tag": "【S1_拉回淨空】",
+        "price": 53.6,
+        "pct": 5.51,
+        "stop_loss": 50.92,
+        "is_limit_up": false
+      }
+    ],
+    "limit_up": [
+      {
+        "ticker": "3022.TW",
+        "code": "3022",
+        "name": "威強電",
+        "strategies": [
+          "S4"
+        ],
+        "resonance_tag": "【S4_母子壓縮】",
+        "price": 87.3,
+        "pct": 9.95,
+        "stop_loss": 82.93,
+        "is_limit_up": true
+      },
+      {
+        "ticker": "8234.TWO",
+        "code": "8234",
+        "name": "新漢",
+        "strategies": [
+          "S4"
+        ],
+        "resonance_tag": "【S4_母子壓縮】",
+        "price": 71.3,
+        "pct": 9.86,
+        "stop_loss": 67.74,
+        "is_limit_up": true
+      }
+    ]
   }
 }

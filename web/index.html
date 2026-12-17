@@ -1018,8 +1018,6 @@
         btn.classList.toggle('active', btn.dataset.f === f);
       });
       renderWatchlist();
-      renderCloseSignals(data.close_signals);
-      if (STATE.watchlist.length > 0) fetchLiveQuotes(true);
     }
 
     function renderCloseSignals(cs) {
@@ -1196,7 +1194,9 @@
       document.getElementById('sell-date').value = todayISO;
 
       renderWatchlist();
+      renderCloseSignals(data.close_signals);
       render0050Chart(data.series_0050 || []);
+      if (STATE.watchlist.length > 0) fetchLiveQuotes(true);
     }
 
     function renderWatchlist() {

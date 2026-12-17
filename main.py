@@ -105,6 +105,33 @@ def is_twse_trading_day(check_live_mis: bool = False) -> bool:
     return True
 
 
+def sync_public_data_to_github(stage_tag: str = "daily"):
+    """自動將公開安全資料 (觀察名單、每日紀律日誌、官方訊號帳本) 同步至 GitHub 觸發 Render 雲端更新"""
+    import subprocess
+    targets = [
+        p for p in (
+            "data/today_watchlist.json",
+            "data/daily_audit_log.json",
+            "data/picks_history.json",
+        )
+        if os.path.exists(os.path.join(config.BASE_DIR, p))
+    ]
+    if not targets:
+        return
+    try:
+        subprocess.run(["git", "add", "--"] + targets, cwd=config.BASE_DIR, check=True, capture_output=True, timeout=15)
+        diff = subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=config.BASE_DIR, timeout=10)
+        if diff.returncode == 0:
+            return
+        today_s = datetime.date.today().strftime("%Y-%m-%d")
+        msg = f"Auto-sync daily data ({today_s} {stage_tag})"
+        subprocess.run(["git", "commit", "-m", msg], cwd=config.BASE_DIR, check=True, capture_output=True, timeout=15)
+        subprocess.run(["git", "push", "origin", "main"], cwd=config.BASE_DIR, check=True, capture_output=True, timeout=25)
+        print(f"☁️ [自動同步] 已推送最新資料至 GitHub/Render ({stage_tag})")
+    except Exception as e:
+        print(f"⚠️ [自動同步] GitHub 推送略過（不影響交易）: {e}")
+
+
 def task_premarket_screening():
     """任務 1：盤前預篩漏斗與 LINE 推播 (預設 08:30 執行)"""
     if not is_twse_trading_day(check_live_mis=False):
@@ -116,6 +143,7 @@ def task_premarket_screening():
         send_line_broadcast(summary_msg)
     elif summary_msg:
         print(summary_msg)
+    sync_public_data_to_github("premarket")
 
 def task_intraday_sniper():
     """任務 2：盤中 3 秒即時 Tick 狙擊與持倉風控 (09:00 ~ 13:25 試搓前)"""
@@ -513,6 +541,7 @@ def task_update_static_db():
         print("✅ 盤後資料庫自動更新完畢！")
     else:
         print("⚠️ 盤後資料庫自動更新未完成，已保留舊版資料庫。")
+    sync_public_data_to_github("eod")
 
 def run_auto_day_scheduler():
     """單日全自動排程 (開盤日 08:30 啟動、14:30 更新完自動結束；假日/颱風假自動略過退出)"""

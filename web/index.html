@@ -193,6 +193,33 @@
         <div id="chart-0050" class="w-full h-[420px]"></div>
       </div>
 
+      <!-- Today 13:20 & 13:32 Non-Limit-Up Actionable Signals -->
+      <div class="card p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">🎯 今日尾盤 13:20 注意 &amp; 13:32 收盤定案（未漲停可買標的）</h2>
+            <p class="text-xs text-slate-500">獨立顯示當日尚未鎖死漲停的買點，方便於 13:25 尾盤或 14:00～14:30 盤後定價交易買進（不與歷史持股混淆）</p>
+          </div>
+          <span id="close-sig-date" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">尚無今日掃描紀錄</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-slate-800">⏰ 13:20 尾盤前注意（未漲停候選）</span>
+              <span id="cs-1320-time" class="text-[11px] text-slate-400">—</span>
+            </div>
+            <div id="cs-1320-list" class="text-slate-500">等待 13:20 全市場快照掃描...</div>
+          </div>
+          <div class="p-4 rounded-xl border border-blue-200 bg-blue-50/40 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-slate-900">🔔 13:32 收盤定案（14:00～14:30 盤後定價可買）</span>
+              <span id="cs-1332-time" class="text-[11px] text-slate-400">—</span>
+            </div>
+            <div id="cs-1332-list" class="text-slate-500">等待 13:32 收盤定案確認...</div>
+          </div>
+        </div>
+      </div>
+
       <!-- Split View: Watchlist + Instant Diagnosis Drawer -->
       <div id="watchlist-section" class="grid grid-cols-1 lg:grid-cols-12 gap-6 scroll-mt-20">
         <!-- Left: Watchlist -->
@@ -991,7 +1018,47 @@
         btn.classList.toggle('active', btn.dataset.f === f);
       });
       renderWatchlist();
+      renderCloseSignals(data.close_signals);
       if (STATE.watchlist.length > 0) fetchLiveQuotes(true);
+    }
+
+    function renderCloseSignals(cs) {
+      const badge = document.getElementById('close-sig-date');
+      const box1320 = document.getElementById('cs-1320-list');
+      const box1332 = document.getElementById('cs-1332-list');
+      const t1320 = document.getElementById('cs-1320-time');
+      const t1332 = document.getElementById('cs-1332-time');
+      if (!cs || !cs.date) return;
+
+      badge.textContent = `${cs.date}｜${cs.regime || '—'}`;
+      const renderSlot = (slot, emptyTxt) => {
+        if (!slot) return `<div class="text-slate-400">${emptyTxt}</div>`;
+        const nonLu = slot.non_limit_up || [];
+        const lu = slot.limit_up || [];
+        if (!nonLu.length && !lu.length) {
+          return cs.regime === 'BEAR'
+            ? '<div class="text-rose-600 font-medium">🔴 大盤空頭警戒，今日紀律空手（0 檔買點）</div>'
+            : '<div class="text-slate-500">本次掃描 0 檔符合買點</div>';
+        }
+        let html = '';
+        if (nonLu.length) {
+          html += `<div class="flex flex-wrap gap-2">${nonLu.map(x => `
+            <button onclick="diagnoseTicker('${x.code}')" class="text-left px-3 py-2 rounded-xl bg-white border border-slate-200 hover:border-slate-900 transition shadow-sm">
+              <div class="font-bold text-slate-900">${x.code} ${x.name} <span class="text-rose-600">$${x.price.toFixed(2)} (${x.pct>=0?'+':''}${x.pct.toFixed(1)}%)</span></div>
+              <div class="text-[11px] text-slate-500">${x.strategies.join('+')}｜停損 $${x.stop_loss.toFixed(2)}</div>
+            </button>`).join('')}</div>`;
+        } else {
+          html += '<div class="text-slate-500">無未漲停標的（皆已漲停鎖死）</div>';
+        }
+        if (lu.length) {
+          html += `<div class="text-[11px] text-slate-400 mt-1.5">🔒 另有 ${lu.length} 檔已漲停鎖死：${lu.map(x => `${x.code} ${x.name}`).join('、')}</div>`;
+        }
+        return html;
+      };
+      if (t1320) t1320.textContent = cs.scan_1320?.updated_at ? `更新於 ${cs.scan_1320.updated_at}` : '尚未掃描';
+      if (t1332) t1332.textContent = cs.confirm_1332?.updated_at ? `更新於 ${cs.confirm_1332.updated_at}` : '尚未定案';
+      if (box1320) box1320.innerHTML = renderSlot(cs.scan_1320, '等待 13:20 全市場快照掃描...');
+      if (box1332) box1332.innerHTML = renderSlot(cs.confirm_1332, '等待 13:32 收盤定案確認...');
     }
 
     function switchTab(name) {

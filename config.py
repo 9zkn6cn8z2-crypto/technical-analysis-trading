@@ -14,6 +14,7 @@ os.makedirs(STATIC_DIR, exist_ok=True)
 
 STATIC_DB_FILE = os.path.join(DATA_DIR, "live_static_db.pkl")
 WATCHLIST_FILE = os.path.join(DATA_DIR, "today_watchlist.json")
+TODAY_CLOSE_SIGNALS_FILE = os.path.join(DATA_DIR, "today_close_signals.json")
 HISTORY_FILE = os.path.join(DATA_DIR, "picks_history.json")
 MY_TRADES_FILE = os.path.join(DATA_DIR, "my_trades.json")
 SUBSCRIBERS_FILE = os.path.join(DATA_DIR, "subscribers.txt")

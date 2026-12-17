@@ -111,6 +111,7 @@ def sync_public_data_to_github(stage_tag: str = "daily"):
     targets = [
         p for p in (
             "data/today_watchlist.json",
+            "data/today_close_signals.json",
             "data/daily_audit_log.json",
             "data/picks_history.json",
         )
@@ -308,6 +309,32 @@ def task_closing_confirmed_record():
     run_full_market_snapshot_scan(record_history=True, stage_name="13:32 全市場收盤定案確認", push_line=True)
 
 
+def _save_today_close_signals(date_str: str, regime: str, record_history: bool, non_lu_items: list, lu_items: list):
+    """將 13:20 快照與 13:32 收盤定案（特別區分未漲停可買標的）獨立存至 data/today_close_signals.json"""
+    data = {}
+    if os.path.exists(config.TODAY_CLOSE_SIGNALS_FILE):
+        try:
+            with open(config.TODAY_CLOSE_SIGNALS_FILE, "r", encoding="utf-8") as f:
+                old = json.load(f)
+            if isinstance(old, dict) and old.get("date") == date_str:
+                data = old
+        except Exception:
+            data = {}
+    if not data:
+        data = {"date": date_str}
+    data["regime"] = regime
+    slot = "confirm_1332" if record_history else "scan_1320"
+    data[slot] = {
+        "updated_at": datetime.datetime.now().strftime("%H:%M:%S"),
+        "non_limit_up": non_lu_items,
+        "limit_up": lu_items,
+    }
+    tmp = config.TODAY_CLOSE_SIGNALS_FILE + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+    os.replace(tmp, config.TODAY_CLOSE_SIGNALS_FILE)
+
+
 def run_full_market_snapshot_scan(
     record_history: bool = False,
     stage_name: str = "13:20 全市場快照掃描",
@@ -379,6 +406,9 @@ def run_full_market_snapshot_scan(
         print(f"🌍 大盤 {config.MARKET_TICKER} 即時：${c_0050:.2f} | 20MA：${ma20_0050:.2f} | 60MA：${ma60_0050:.2f} ({r_txt})")
         if regime == 'BEAR' and not bypass:
             print("🛑 大盤同時位於 60MA 與 20MA 之下，依風控紀律今日全面停火。")
+            _save_today_close_signals(today_dt.strftime('%Y-%m-%d'), regime, record_history, [], [])
+            if push_line:
+                sync_public_data_to_github("close-confirm" if record_history else "scan-1320")
             return
         if regime != 'BULL' and bypass:
             print("⚠️ 已啟用 bypass_market，全策略繼續進行全市場演練掃描...")
@@ -386,6 +416,8 @@ def run_full_market_snapshot_scan(
     names_map = fetch_stock_names()
     confirmed_picks = []
     excluded_rebound_notes = []
+    non_lu_items = []
+    lu_items = []
     scanned_candidates = 0
 
     for tk, raw_df in local_db.items():
@@ -460,6 +492,25 @@ def run_full_market_snapshot_scan(
                 f"{action_tip}"
             )
             confirmed_picks.append(msg)
+            ref_p_q = float(q.get('ref_price') or 0.0)
+            lu_p_q = float(q.get('limit_up') or 0.0)
+            is_lu_now = (lu_p_q > 0 and q['price'] >= lu_p_q - 1e-6) or (ref_p_q > 0 and (q['price'] - ref_p_q) / ref_p_q >= 0.095)
+            pct_now = ((q['price'] - ref_p_q) / ref_p_q * 100.0) if ref_p_q > 0 else 0.0
+            sig_entry = {
+                "ticker": tk,
+                "code": tk.split(".")[0],
+                "name": name,
+                "strategies": s_ids,
+                "resonance_tag": res_tag,
+                "price": round(float(q['price']), 2),
+                "pct": round(pct_now, 2),
+                "stop_loss": round(float(max_sl), 2),
+                "is_limit_up": bool(is_lu_now),
+            }
+            if is_lu_now:
+                lu_items.append(sig_entry)
+            else:
+                non_lu_items.append(sig_entry)
 
             if record_history:
                 add_new_picks_to_history(
@@ -489,6 +540,9 @@ def run_full_market_snapshot_scan(
         from core.risk_manager import check_preclose_exit_warnings
         exit_warnings = check_preclose_exit_warnings(quotes, local_db=local_db)
 
+    _save_today_close_signals(today_dt.strftime("%Y-%m-%d"), regime, record_history, non_lu_items, lu_items)
+    if push_line:
+        sync_public_data_to_github("close-confirm" if record_history else "scan-1320")
     combined_msgs = exit_warnings + confirmed_picks
     if combined_msgs:
         alert_msg = "════════════════════\n" + "\n────────────────────\n".join(combined_msgs) + "\n════════════════════"

@@ -294,6 +294,16 @@ def get_overview(request: Request):
                     "reason": p.get("出場原因", ""),
                 })
 
+    close_signals = None
+    if os.path.exists(config.TODAY_CLOSE_SIGNALS_FILE):
+        try:
+            with open(config.TODAY_CLOSE_SIGNALS_FILE, "r", encoding="utf-8") as f:
+                cs = json.load(f)
+            if isinstance(cs, dict):
+                close_signals = cs
+        except Exception:
+            close_signals = None
+
     return {
         "is_admin": _is_admin_request(request),
         "market": mctx,
@@ -301,6 +311,7 @@ def get_overview(request: Request):
         "watchlist": wl_list,
         "watchlist_mtime": wl_mtime,
         "watchlist_is_today": wl_is_today,
+        "close_signals": close_signals,
         "series_0050": series_0050,
         "active_count": active_count,
         "settled_count": len(settled),

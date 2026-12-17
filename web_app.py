@@ -370,9 +370,12 @@ def get_live_quotes(request: Request):
 @app.get("/api/diagnose/{ticker}")
 def diagnose_stock(ticker: str, request: Request):
     _check_viewer_cooldown(request, "ai", 15.0)
-    from main import build_ai_diagnosis_result
-    from core.screener import calc_twse_limit_up
-    chart_path, ai_text, res = build_ai_diagnosis_result(ticker.strip(), unique_chart=False)
+    try:
+        from main import build_ai_diagnosis_result
+        from core.screener import calc_twse_limit_up
+        chart_path, ai_text, res = build_ai_diagnosis_result(ticker.strip(), unique_chart=False)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"診斷引擎異常：{e}")
     if not res.get("success"):
         raise HTTPException(status_code=404, detail=res.get("error", "查無此股票"))
     chart_url = f"/charts/{os.path.basename(chart_path)}?t={int(time.time())}" if chart_path and os.path.exists(chart_path) else ""

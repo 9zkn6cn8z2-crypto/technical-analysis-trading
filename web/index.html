@@ -1289,30 +1289,35 @@
       document.getElementById('diag-input').value = code;
       const body = document.getElementById('diag-body');
       body.innerHTML = '<div class="py-12 text-slate-500 text-sm">正在繪製方案 B 分層 K 線圖並呼叫 AI 分析...</div>';
-      const res = await fetch(`/api/diagnose/${encodeURIComponent(code)}`);
-      if (!res.ok) {
-        const err = await res.json();
-        body.innerHTML = `<div class="py-8 text-rose-600 text-sm">${err.detail || '查詢失敗'}</div>`;
-        return;
-      }
-      const d = await res.json();
-      document.getElementById('diag-sub').textContent = `${d.ticker} ${d.name}｜${d.primary_name}`;
-      body.className = 'flex-1 text-left space-y-3';
-      body.innerHTML = `
-        <div class="grid grid-cols-4 gap-2 text-center">
-          <div class="p-2 rounded-xl bg-slate-50 border border-slate-200"><div class="text-[11px] text-slate-500">收盤價</div><div class="font-bold text-sm tabular-nums">$${d.close.toFixed(2)}</div></div>
-          <div class="p-2 rounded-xl bg-rose-50/70 border border-rose-100"><div class="text-[11px] text-rose-600">預估漲停</div><div class="font-bold text-sm text-rose-700 tabular-nums">$${d.est_limit_up.toFixed(2)}</div></div>
-          <div class="p-2 rounded-xl bg-emerald-50/70 border border-emerald-100"><div class="text-[11px] text-emerald-700">防禦停損</div><div class="font-bold text-sm text-emerald-800 tabular-nums">$${d.stop_loss.toFixed(2)}</div></div>
-          <div class="p-2 rounded-xl bg-amber-50/70 border border-amber-100"><div class="text-[11px] text-amber-700">停損幅度</div><div class="font-bold text-sm text-amber-800 tabular-nums">-${d.stop_pct.toFixed(1)}%</div></div>
-        </div>
-        ${d.chart_url ? `
-          <div class="relative group cursor-zoom-in" onclick="openLightbox('${d.chart_url}')">
-            <img src="${d.chart_url}" class="w-full rounded-xl border border-slate-200 group-hover:brightness-95 transition" />
-            <span class="absolute bottom-2 right-2 px-2.5 py-1 rounded-lg bg-slate-900/75 text-white text-[11px] font-medium">🔍 點擊放大檢視</span>
+      try {
+        const res = await fetch(`/api/diagnose/${encodeURIComponent(code)}`);
+        if (!res.ok) {
+          let msg = `查詢失敗 (HTTP ${res.status})`;
+          try { const err = await res.json(); if (err?.detail) msg = err.detail; } catch (_) {}
+          body.innerHTML = `<div class="py-8 text-rose-600 text-sm">${escapeHtml(msg)}</div>`;
+          return;
+        }
+        const d = await res.json();
+        document.getElementById('diag-sub').textContent = `${d.ticker} ${d.name}｜${d.primary_name}`;
+        body.className = 'flex-1 text-left space-y-3';
+        body.innerHTML = `
+          <div class="grid grid-cols-4 gap-2 text-center">
+            <div class="p-2 rounded-xl bg-slate-50 border border-slate-200"><div class="text-[11px] text-slate-500">收盤價</div><div class="font-bold text-sm tabular-nums">$${d.close.toFixed(2)}</div></div>
+            <div class="p-2 rounded-xl bg-rose-50/70 border border-rose-100"><div class="text-[11px] text-rose-600">預估漲停</div><div class="font-bold text-sm text-rose-700 tabular-nums">$${d.est_limit_up.toFixed(2)}</div></div>
+            <div class="p-2 rounded-xl bg-emerald-50/70 border border-emerald-100"><div class="text-[11px] text-emerald-700">防禦停損</div><div class="font-bold text-sm text-emerald-800 tabular-nums">$${d.stop_loss.toFixed(2)}</div></div>
+            <div class="p-2 rounded-xl bg-amber-50/70 border border-amber-100"><div class="text-[11px] text-amber-700">停損幅度</div><div class="font-bold text-sm text-amber-800 tabular-nums">-${d.stop_pct.toFixed(1)}%</div></div>
           </div>
-        ` : ''}
-        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs leading-relaxed text-slate-700 whitespace-pre-wrap max-h-60 overflow-y-auto">${escapeHtml(d.ai_text)}</div>
-      `;
+          ${d.chart_url ? `
+            <div class="relative group cursor-zoom-in" onclick="openLightbox('${d.chart_url}')">
+              <img src="${d.chart_url}" class="w-full rounded-xl border border-slate-200 group-hover:brightness-95 transition" />
+              <span class="absolute bottom-2 right-2 px-2.5 py-1 rounded-lg bg-slate-900/75 text-white text-[11px] font-medium">🔍 點擊放大檢視</span>
+            </div>
+          ` : ''}
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs leading-relaxed text-slate-700 whitespace-pre-wrap max-h-60 overflow-y-auto">${escapeHtml(d.ai_text)}</div>
+        `;
+      } catch (e) {
+        body.innerHTML = `<div class="py-8 text-rose-600 text-sm">連線逾時或異常，請稍後再試。</div>`;
+      }
     }
 
     function escapeHtml(s) {

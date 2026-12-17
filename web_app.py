@@ -167,6 +167,7 @@ def logout(response: Response):
 
 
 _CLOUD_0050_CACHE = {"ts": 0.0, "df": None}
+_LONG_0050_CACHE = {"ts": 0.0, "df": None}
 
 
 def _get_0050_df():
@@ -191,6 +192,28 @@ def _get_0050_df():
     except Exception:
         pass
     return _CLOUD_0050_CACHE["df"]
+
+
+def _get_0050_long_df():
+    """取得 2020 年起至今的 0050 還原日線供 K 線圖自由縮放至 2020"""
+    import pandas as pd
+    import yfinance as yf
+    now_t = time.monotonic()
+    if _LONG_0050_CACHE["df"] is not None and (now_t - _LONG_0050_CACHE["ts"]) < 3600:
+        return _LONG_0050_CACHE["df"]
+    try:
+        raw = yf.download(config.MARKET_TICKER, start="2020-01-01", auto_adjust=True, progress=False, timeout=8)
+        if raw is not None and not raw.empty:
+            if isinstance(raw.columns, pd.MultiIndex):
+                raw = raw.xs(config.MARKET_TICKER, level=1, axis=1)
+            df_long = raw[["Open", "High", "Low", "Close", "Volume"]].dropna().copy()
+            if len(df_long) >= 250:
+                _LONG_0050_CACHE["df"] = df_long
+                _LONG_0050_CACHE["ts"] = now_t
+                return df_long
+    except Exception:
+        pass
+    return _LONG_0050_CACHE["df"] if _LONG_0050_CACHE["df"] is not None else _get_0050_df()
 
 
 @app.get("/api/overview")
@@ -245,17 +268,18 @@ def get_overview(request: Request):
             "stop_loss": float(info.get("stop_loss", 0.0)),
         })
 
-    # 0050 近 360 日 K 線 + 量能 + 5/10/20/60/120MA（雲端無靜態庫時自動退回 yfinance）
+    # 0050 2020 年起至今 K 線 + 量能 + 5/10/20/60/120MA
     series_0050 = []
-    if df_m is not None and not df_m.empty:
+    df_chart = _get_0050_long_df()
+    if df_chart is not None and not df_chart.empty:
         try:
-            df_m = df_m.copy()
-            df_m["MA5"] = df_m["Close"].rolling(5).mean()
-            df_m["MA10"] = df_m["Close"].rolling(10).mean()
-            df_m["MA20"] = df_m["Close"].rolling(20).mean()
-            df_m["MA60"] = df_m["Close"].rolling(config.MARKET_FILTER_MA).mean()
-            df_m["MA120"] = df_m["Close"].rolling(120).mean()
-            for idx, row in df_m.tail(360).iterrows():
+            df_chart = df_chart.copy()
+            df_chart["MA5"] = df_chart["Close"].rolling(5).mean()
+            df_chart["MA10"] = df_chart["Close"].rolling(10).mean()
+            df_chart["MA20"] = df_chart["Close"].rolling(20).mean()
+            df_chart["MA60"] = df_chart["Close"].rolling(config.MARKET_FILTER_MA).mean()
+            df_chart["MA120"] = df_chart["Close"].rolling(120).mean()
+            for idx, row in df_chart.iterrows():
                 series_0050.append({
                     "date": str(idx)[:10],
                     "open": round(float(row["Open"]), 2),

@@ -105,9 +105,10 @@ def is_twse_trading_day(check_live_mis: bool = False) -> bool:
     return True
 
 
-def sync_public_data_to_github(stage_tag: str = "daily"):
+def sync_public_data_to_github(stage_tag: str = "daily", async_push: bool = False):
     """自動將公開安全資料 (觀察名單、每日紀律日誌、官方訊號帳本) 同步至 GitHub 觸發 Render 雲端更新"""
     import subprocess
+    import threading
     targets = [
         p for p in (
             "data/today_watchlist.json",
@@ -119,18 +120,25 @@ def sync_public_data_to_github(stage_tag: str = "daily"):
     ]
     if not targets:
         return
-    try:
-        subprocess.run(["git", "add", "--"] + targets, cwd=config.BASE_DIR, check=True, capture_output=True, timeout=15)
-        diff = subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=config.BASE_DIR, timeout=10)
-        if diff.returncode == 0:
-            return
-        today_s = datetime.date.today().strftime("%Y-%m-%d")
-        msg = f"Auto-sync daily data ({today_s} {stage_tag})"
-        subprocess.run(["git", "commit", "-m", msg], cwd=config.BASE_DIR, check=True, capture_output=True, timeout=15)
-        subprocess.run(["git", "push", "origin", "main"], cwd=config.BASE_DIR, check=True, capture_output=True, timeout=25)
-        print(f"☁️ [自動同步] 已推送最新資料至 GitHub/Render ({stage_tag})")
-    except Exception as e:
-        print(f"⚠️ [自動同步] GitHub 推送略過（不影響交易）: {e}")
+
+    def _do_push():
+        try:
+            subprocess.run(["git", "add", "--"] + targets, cwd=config.BASE_DIR, check=True, capture_output=True, timeout=15)
+            diff = subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=config.BASE_DIR, timeout=10)
+            if diff.returncode == 0:
+                return
+            today_s = datetime.date.today().strftime("%Y-%m-%d")
+            msg = f"Auto-sync daily data ({today_s} {stage_tag})"
+            subprocess.run(["git", "commit", "-m", msg], cwd=config.BASE_DIR, check=True, capture_output=True, timeout=15)
+            subprocess.run(["git", "push", "origin", "main"], cwd=config.BASE_DIR, check=True, capture_output=True, timeout=25)
+            print(f"☁️ [自動同步] 已推送最新資料至 GitHub/Render ({stage_tag})")
+        except Exception as e:
+            print(f"⚠️ [自動同步] GitHub 推送略過（不影響交易）: {e}")
+
+    if async_push:
+        threading.Thread(target=_do_push, daemon=True).start()
+    else:
+        _do_push()
 
 
 def task_premarket_screening():
@@ -409,7 +417,7 @@ def run_full_market_snapshot_scan(
             print("🛑 大盤同時位於 60MA 與 20MA 之下，依風控紀律今日全面停火。")
             _save_today_close_signals(today_dt.strftime('%Y-%m-%d'), regime, record_history, [], [])
             if push_line:
-                sync_public_data_to_github("close-confirm" if record_history else "scan-1320")
+                sync_public_data_to_github("close-confirm" if record_history else "scan-1320", async_push=True)
             return
         if regime != 'BULL' and bypass:
             print("⚠️ 已啟用 bypass_market，全策略繼續進行全市場演練掃描...")

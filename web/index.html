@@ -1059,6 +1059,21 @@
       if (box1332) box1332.innerHTML = renderSlot(cs.confirm_1332, '等待 13:32 收盤定案確認...');
     }
 
+    // 13:19 ~ 13:38 尾盤黃金窗口每 20 秒自動背景更新 13:20 / 13:32 看板（免手動 F5）
+    setInterval(async () => {
+      const now = new Date();
+      const hhmm = now.getHours() * 100 + now.getMinutes();
+      if (hhmm >= 1319 && hhmm <= 1338) {
+        try {
+          const res = await fetch('/api/overview');
+          if (res.ok) {
+            const d = await res.json();
+            if (d.close_signals) renderCloseSignals(d.close_signals);
+          }
+        } catch (e) {}
+      }
+    }, 20000);
+
     function switchTab(name) {
       ['overview', 'research', 'portfolio', 'perf', 'audit'].forEach(t => {
         document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);

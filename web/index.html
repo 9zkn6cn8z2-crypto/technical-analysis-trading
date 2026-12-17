@@ -991,6 +991,7 @@
         btn.classList.toggle('active', btn.dataset.f === f);
       });
       renderWatchlist();
+      if (STATE.watchlist.length > 0) fetchLiveQuotes(true);
     }
 
     function switchTab(name) {
@@ -1147,11 +1148,15 @@
       tb.innerHTML = filtered.map(item => {
         const q = STATE.quotes[item.ticker];
         let liveHtml = '<span class="text-slate-400 text-xs">未查詢</span>';
-        if (q && q.price > 0) {
-          const refP = q.ref_price > 0 ? q.ref_price : item.today_close;
-          const pct = refP > 0 ? ((q.price - refP) / refP * 100) : 0;
-          const cls = pct >= 0 ? 'text-rose-600' : 'text-emerald-600';
-          liveHtml = `<div class="font-semibold ${cls} tabular-nums">$${q.price.toFixed(2)} (${pct>=0?'+':''}${pct.toFixed(2)}%)</div>`;
+        if (q) {
+          const dispP = q.price > 0 ? q.price : (q.best_ask > 0 ? q.best_ask : (q.open > 0 ? q.open : 0));
+          if (dispP > 0) {
+            const refP = q.ref_price > 0 ? q.ref_price : item.today_close;
+            const pct = refP > 0 ? ((dispP - refP) / refP * 100) : 0;
+            const cls = pct >= 0 ? 'text-rose-600' : 'text-emerald-600';
+            const tag = q.price > 0 ? '' : '<div class="text-[10px] text-slate-400">委賣參考</div>';
+            liveHtml = `<div class="font-semibold ${cls} tabular-nums">$${dispP.toFixed(2)} (${pct>=0?'+':''}${pct.toFixed(2)}%)</div>${tag}`;
+          }
         }
         return `
           <tr onclick="diagnoseTicker('${item.code}')" class="hover:bg-slate-50 cursor-pointer transition">
@@ -1171,20 +1176,27 @@
       }).join('');
     }
 
-    async function fetchLiveQuotes() {
+    async function fetchLiveQuotes(silent = false) {
       const res = await fetch('/api/live-quotes');
       if (!res.ok) {
-        const err = await res.json();
-        alert(err.detail || '查詢失敗');
+        if (!silent) {
+          const err = await res.json();
+          alert(err.detail || '查詢失敗');
+        }
         return;
       }
       const data = await res.json();
       STATE.quotes = data.quotes || {};
       const qm = STATE.quotes['0050.TW'];
-      if (qm && qm.price > 0) {
-        const b = document.getElementById('live-0050-badge');
-        b.textContent = `0050 即時：$${qm.price.toFixed(2)}`;
-        b.classList.remove('hidden');
+      if (qm) {
+        const p0 = qm.price > 0 ? qm.price : (qm.best_ask > 0 ? qm.best_ask : (qm.open > 0 ? qm.open : 0));
+        if (p0 > 0) {
+          const b = document.getElementById('live-0050-badge');
+          const ref0 = qm.ref_price > 0 ? qm.ref_price : 0;
+          const pct0 = ref0 > 0 ? ((p0 - ref0) / ref0 * 100) : null;
+          b.textContent = `0050 即時：$${p0.toFixed(2)}${pct0 !== null ? ` (${pct0>=0?'+':''}${pct0.toFixed(2)}%)` : ''}`;
+          b.classList.remove('hidden');
+        }
       }
       renderWatchlist();
     }

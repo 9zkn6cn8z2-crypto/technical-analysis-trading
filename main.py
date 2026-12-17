@@ -311,6 +311,7 @@ def task_closing_confirmed_record():
 
 def _save_today_close_signals(date_str: str, regime: str, record_history: bool, non_lu_items: list, lu_items: list):
     """將 13:20 快照與 13:32 收盤定案（特別區分未漲停可買標的）獨立存至 data/today_close_signals.json"""
+    import json
     data = {}
     if os.path.exists(config.TODAY_CLOSE_SIGNALS_FILE):
         try:

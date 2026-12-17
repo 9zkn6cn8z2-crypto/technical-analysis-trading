@@ -1304,23 +1304,50 @@
       return (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
     }
 
+    function _fit0050YRange(series, x0, x1) {
+      const i0 = Math.max(0, Math.floor(x0));
+      const i1 = Math.min(series.length - 1, Math.ceil(x1));
+      let lo = Infinity, hi = -Infinity;
+      for (let i = i0; i <= i1; i++) {
+        const s = series[i];
+        if (!s) continue;
+        const vals = [s.low, s.high, s.ma5, s.ma10, s.ma20, s.ma60, s.ma120].filter(v => v != null && v > 0);
+        if (vals.length) {
+          lo = Math.min(lo, ...vals);
+          hi = Math.max(hi, ...vals);
+        }
+      }
+      if (!isFinite(lo) || !isFinite(hi)) return null;
+      const pad = Math.max((hi - lo) * 0.06, 0.5);
+      return [+(lo - pad).toFixed(2), +(hi + pad).toFixed(2)];
+    }
+
     function zoom0050(days) {
       const series = STATE.overview?.series_0050 || [];
       if (!series.length) return;
       const total = series.length;
       const start = days > 0 ? Math.max(0, total - days) : 0;
+      const x0 = start - 0.5, x1 = total - 0.5;
       document.querySelectorAll('#zoom-0050-btns button').forEach(btn => {
         const active = parseInt(btn.dataset.d, 10) === days;
         btn.className = active
           ? 'px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-900 text-white'
           : 'px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700';
       });
-      Plotly.relayout('chart-0050', { 'xaxis.range': [start - 0.5, total - 0.5] });
+      const yr = _fit0050YRange(series, x0, x1);
+      const upd = { 'xaxis.range': [x0, x1] };
+      if (yr) upd['yaxis.range'] = yr;
+      Plotly.relayout('chart-0050', upd);
     }
 
+    let _0050RelayoutLock = false;
     function render0050Chart(series) {
       if (!series || !series.length) return;
       const dates = series.map(x => x.date);
+      const total = dates.length;
+      const initX0 = Math.max(0, total - 60) - 0.5;
+      const initX1 = total - 0.5;
+      const initY = _fit0050YRange(series, initX0, initX1);
       const volColors = series.map(x => x.close >= x.open ? 'rgba(239,68,68,0.65)' : 'rgba(34,197,94,0.65)');
       const traces = [
         {
@@ -1350,7 +1377,7 @@
         }
       ];
       const layout = {
-        margin: { l: 45, r: 15, t: 10, b: 30 },
+        margin: { l: 48, r: 15, t: 10, b: 30 },
         paper_bgcolor: 'rgba(0,0,0,0)',
         plot_bgcolor: 'rgba(248,250,252,0.45)',
         dragmode: 'pan',
@@ -1361,16 +1388,48 @@
           rangeslider: { visible: false },
           nticks: 10,
           gridcolor: '#F1F5F9',
-          range: [Math.max(0, dates.length - 60) - 0.5, dates.length - 0.5],
+          minallowed: -0.5,
+          maxallowed: total - 0.5,
+          range: [initX0, initX1],
         },
-        yaxis: { domain: [0.26, 1], gridcolor: '#F1F5F9', autorange: true },
-        yaxis2: { domain: [0, 0.2], gridcolor: '#F1F5F9', title: '張' },
+        yaxis: {
+          domain: [0.26, 1],
+          gridcolor: '#F1F5F9',
+          fixedrange: true,
+          range: initY || undefined,
+        },
+        yaxis2: { domain: [0, 0.2], gridcolor: '#F1F5F9', title: '張', fixedrange: true },
       };
       Plotly.newPlot('chart-0050', traces, layout, {
         responsive: true,
         scrollZoom: true,
         displaylogo: false,
         modeBarButtonsToRemove: ['lasso2d', 'select2d'],
+      });
+      const gd = document.getElementById('chart-0050');
+      gd.on('plotly_relayout', ev => {
+        if (_0050RelayoutLock || !ev) return;
+        let x0 = ev['xaxis.range[0]'] ?? (Array.isArray(ev['xaxis.range']) ? ev['xaxis.range'][0] : gd.layout?.xaxis?.range?.[0]);
+        let x1 = ev['xaxis.range[1]'] ?? (Array.isArray(ev['xaxis.range']) ? ev['xaxis.range'][1] : gd.layout?.xaxis?.range?.[1]);
+        if (x0 == null || x1 == null) return;
+        const minSpan = Math.min(10, total);
+        let span = Math.max(minSpan, Math.min(total, x1 - x0));
+        let cx0 = Math.max(-0.5, x0);
+        let cx1 = cx0 + span;
+        if (cx1 > total - 0.5) {
+          cx1 = total - 0.5;
+          cx0 = Math.max(-0.5, cx1 - span);
+        }
+        const yr = _fit0050YRange(series, cx0, cx1);
+        const upd = {};
+        if (Math.abs(cx0 - x0) > 1e-3 || Math.abs(cx1 - x1) > 1e-3) {
+          upd['xaxis.range'] = [cx0, cx1];
+        }
+        if (yr) upd['yaxis.range'] = yr;
+        if (Object.keys(upd).length) {
+          _0050RelayoutLock = true;
+          Plotly.relayout(gd, upd).finally(() => { _0050RelayoutLock = false; });
+        }
       });
     }
 

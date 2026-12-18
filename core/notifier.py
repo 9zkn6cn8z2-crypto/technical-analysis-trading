@@ -287,7 +287,25 @@ def _plot_stock_chart_locked(
         # 層級 A：第二配角（次要共振極淡輔助背景）
         # -------------------------------------------------------------
         if s_id and s_id != p_id:
-            if s_id == 'S2' and (key_levels.get('nearest_high_above') or key_levels.get('prior_high')):
+            if s_id == 'S1':
+                zigzag_pivots = key_levels.get('zigzag_pivots', [])
+                visible_pivots = [p for p in zigzag_pivots if p[2] >= start_x - 3]
+                if len(visible_pivots) >= 2:
+                    zx = [p[2] for p in visible_pivots]
+                    zy = [p[1] for p in visible_pivots]
+                    ax1.plot(zx, zy, color='#eab308', linewidth=1.3, linestyle='--', alpha=0.55, label='S1 轉折線(次)', zorder=2)
+                for p in key_levels.get('last_2_highs', []):
+                    if p[2] >= start_x:
+                        ax1.scatter(p[2], p[1], color='#ef4444', s=20, alpha=0.55, zorder=2)
+                for p in key_levels.get('last_2_lows', []):
+                    if p[2] >= start_x:
+                        ax1.scatter(p[2], p[1], color='#10b981', s=20, alpha=0.55, zorder=2)
+                if key_levels.get('prior_low') and key_levels['prior_low'] > 0:
+                    pl = key_levels['prior_low']
+                    ax1.hlines(pl, xmin=start_x, xmax=last_idx + 1.2, color='#34d399', linestyle=':', linewidth=1.1, alpha=0.65, label=f'前低支撐: ${pl:.2f}(次)', zorder=2)
+                    ax1.text(last_idx + 1.3, pl, f" 前低: {pl:.2f}", color='#10b981', va='center', fontsize=8, alpha=0.75)
+
+            elif s_id == 'S2' and (key_levels.get('nearest_high_above') or key_levels.get('prior_high')):
                 ph = key_levels.get('nearest_high_above') or key_levels.get('prior_high')
                 ax1.hlines(ph, xmin=start_x, xmax=last_idx + 1.2, color='#f87171', linestyle=':', linewidth=1.1, alpha=0.65, label=f'前高: ${ph:.2f}(次)', zorder=2)
                 ax1.text(last_idx + 1.3, ph, f" 前高: {ph:.2f}", color='#f87171', va='center', fontsize=8, alpha=0.75)

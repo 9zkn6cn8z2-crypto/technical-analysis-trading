@@ -37,8 +37,8 @@ from strategies.base import calculate_base_indicators, extract_atr_zigzag_points
 # 初始化 LINE SDK
 line_bot_api = LineBotApi(LINE_CHANNEL_ACCESS_TOKEN) if LINE_CHANNEL_ACCESS_TOKEN else None
 
-# 設定中文字型 (優先使用筆畫清晰的黑體；Render Linux 環境可搭配專案 fonts/NotoSansTC.ttf)
-_font_families = ['Heiti TC', 'Hiragino Sans TC W6', 'STHeiti', 'Arial Unicode MS', 'PingFang TC', 'Noto Sans CJK TC', 'sans-serif']
+# 設定中文字型 (優先使用筆畫飽滿清晰的冬青黑體 W6；Render Linux 環境可搭配專案 fonts/NotoSansTC.ttf)
+_font_families = ['Hiragino Sans TC W6', 'PingFang TC', 'Heiti TC', 'STHeiti', 'Arial Unicode MS', 'Noto Sans CJK TC', 'sans-serif']
 try:
     from matplotlib import font_manager as _fm
     from config import BASE_DIR as _BASE_DIR

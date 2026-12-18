@@ -708,40 +708,38 @@ def evaluate_s4_inside_bar(df: pd.DataFrame) -> Dict[str, Any]:
     window = min(S4_CONFIG['MAX_CONSOL_DAYS'] + 2, len(df))
     sub = df.iloc[-window:]
 
+    has_mother = False
     best_mother_idx = -1
     best_mother_range = 0.0
-
-    for i in range(len(sub) - 2):
-        row = sub.iloc[i]
-        m_low_i = float(row['Low'])
-        if m_low_i <= 0:
-            continue
-        rng = float(row['High'] - m_low_i)
-        rng_pct = rng / m_low_i
-        if S4_CONFIG['MASTER_MIN_RANGE'] <= rng_pct <= S4_CONFIG['MASTER_MAX_RANGE'] and rng > best_mother_range:
-            best_mother_range = rng
-            best_mother_idx = i
-
-    has_mother = False
     mother_high, mother_low = 0.0, 0.0
     compression_days = 0
     pos_in_mother_pct = 50.0
     mother_date = ""
 
-    if best_mother_idx >= 0:
-        m_row = sub.iloc[best_mother_idx]
-        mother_high = float(m_row['High'])
-        mother_low = float(m_row['Low'])
-        mother_date = sub.index[best_mother_idx].strftime('%m-%d')
+    tol_h_mult = 1.0 + S4_CONFIG['BODY_TOL_PCT']
+    tol_l_mult = 1.0 - S4_CONFIG['BODY_TOL_PCT']
 
-        subsequent = sub.iloc[best_mother_idx + 1:]
-        tol_h = mother_high * (1.0 + S4_CONFIG['BODY_TOL_PCT'])
-        tol_l = mother_low * (1.0 - S4_CONFIG['BODY_TOL_PCT'])
+    for i in range(len(sub) - 2):
+        row = sub.iloc[i]
+        m_high_i = float(row['High'])
+        m_low_i = float(row['Low'])
+        if m_low_i <= 0:
+            continue
+        rng = m_high_i - m_low_i
+        rng_pct = rng / m_low_i
+        if not (S4_CONFIG['MASTER_MIN_RANGE'] <= rng_pct <= S4_CONFIG['MASTER_MAX_RANGE']):
+            continue
+
+        subsequent = sub.iloc[i + 1:]
+        if len(subsequent) < 2:
+            continue
+        tol_h = m_high_i * tol_h_mult
+        tol_l = m_low_i * tol_l_mult
         is_all_inside = True
         yellow_card = False
         for _, s_row in subsequent.iterrows():
             s_h, s_l = float(s_row['High']), float(s_row['Low'])
-            if (s_h - mother_high) / mother_high > S4_CONFIG['WICK_OUT_PCT'] or (mother_low - s_l) / mother_low > S4_CONFIG['WICK_OUT_PCT']:
+            if (s_h - m_high_i) / m_high_i > S4_CONFIG['WICK_OUT_PCT'] or (m_low_i - s_l) / m_low_i > S4_CONFIG['WICK_OUT_PCT']:
                 is_all_inside = False
                 break
             c_bh = max(float(s_row['Open']), float(s_row['Close']))
@@ -754,16 +752,25 @@ def evaluate_s4_inside_bar(df: pd.DataFrame) -> Dict[str, Any]:
             else:
                 yellow_card = False
 
-        if is_all_inside and len(subsequent) >= 2:
+        if is_all_inside and rng > best_mother_range:
+            best_mother_range = rng
+            best_mother_idx = i
             has_mother = True
+            mother_high = m_high_i
+            mother_low = m_low_i
+            mother_date = sub.index[i].strftime('%m-%d')
             compression_days = len(subsequent)
             pos_in_mother_pct = ((c_p - mother_low) / (mother_high - mother_low + 1e-9)) * 100.0
 
     sig = check_s4_signal(calculate_base_indicators(df))
     above_ma60 = (c_p >= float(df['MA60'].iloc[-1])) if ('MA60' in df.columns and pd.notna(df['MA60'].iloc[-1])) else True
     is_match = sig is not None
-    # 統一觀察門檻：守住季線與母K低點、壓縮 2~MAX_CONSOL_DAYS 天，且收盤離母 K 頂部距離 <= 8%
-    near_mother_top = has_mother and mother_high > 0 and c_p >= mother_high * 0.92
+    # 統一觀察門檻：守住季線與母K低點、壓縮 2~MAX_CONSOL_DAYS 天，且收盤距母K頂部 <= 10% 或漲停有機會突破
+    from strategies.base import calc_twse_limit_up as _calc_lu
+    est_lu_p = _calc_lu(c_p) if c_p > 0 else 0.0
+    near_mother_top = has_mother and mother_high > 0 and (
+        c_p >= mother_high * 0.90 or est_lu_p >= mother_high * (1.0 + S4_CONFIG['BREAKOUT_PCT'])
+    )
     within_consol_limit = (2 <= compression_days <= S4_CONFIG['MAX_CONSOL_DAYS'])
     above_mother_low = has_mother and c_p >= mother_low
     is_close = (not is_match) and above_ma60 and above_mother_low and near_mother_top and within_consol_limit

@@ -738,22 +738,7 @@ def build_ai_diagnosis_result(ticker: str, target_date: str = None, unique_chart
     has_pattern = res['has_pattern']
     category = res['category']
 
-    wl_strats = []
-    if not has_pattern and os.path.exists(config.WATCHLIST_FILE):
-        try:
-            import json
-            with open(config.WATCHLIST_FILE, 'r', encoding='utf-8') as f:
-                wl_data = json.load(f)
-            info = wl_data.get(full_tk)
-            if isinstance(info, dict):
-                wl_strats = [s.get('id', '') for s in info.get('strategies', []) if isinstance(s, dict) and s.get('id')]
-        except Exception:
-            wl_strats = []
-        if wl_strats:
-            has_pattern = True
-            category = 'B'
-
-    # 1. 若為情況 A（今日買點）或情況 B（準備是買點 / 預篩觀察股），繪製方案 B 分層 K 線診斷圖
+    # 1. 若為情況 A（今日買點）或情況 B（準備是買點），繪製方案 B 分層 K 線診斷圖
     chart_path = None
     strat_label = ""
     if has_pattern:
@@ -797,11 +782,6 @@ def build_ai_diagnosis_result(ticker: str, target_date: str = None, unique_chart
 
         primary = res.get('primary_pattern')
         secondary = res.get('secondary_pattern')
-        if wl_strats:
-            wl_primary = next((s for s in res['all_strategies'] if s.get('strategy_id') == wl_strats[0]), primary)
-            wl_sec = next((s for s in res['all_strategies'] if len(wl_strats) > 1 and s.get('strategy_id') == wl_strats[1]), None)
-            primary = wl_primary or primary
-            secondary = wl_sec
         p_id = primary.get('strategy_id', 'S1') if primary else 'S1'
         s_id = secondary.get('strategy_id', '') if secondary else ''
 

@@ -280,8 +280,18 @@ def _plot_stock_chart_locked(
     category = key_levels.get('category', 'A') if key_levels else 'C'
 
     last_idx = len(df) - 1
-    lookback_bars = 120 if (p_id == 'S2' or s_id == 'S2') else 45
-    start_x = max(0, len(df) - lookback_bars)
+    start_x = max(0, len(df) - 45)
+    if key_levels and (p_id == 'S2' or s_id == 'S2'):
+        nh_idx_raw = key_levels.get('nearest_high_above_idx') if key_levels.get('nearest_high_above') else key_levels.get('prior_high_idx')
+        if nh_idx_raw is not None:
+            start_x = min(start_x, max(0, int(nh_idx_raw) - 10))
+        nl = key_levels.get('neckline_low')
+        curve_pts = key_levels.get('s2_curve_points', [])
+        if nl and curve_pts:
+            low_pts = [p[0] for p in curve_pts if abs(p[1] - nl) < 1e-4]
+            if low_pts:
+                start_x = min(start_x, max(0, int(low_pts[0]) - 8))
+        start_x = max(start_x, max(0, len(df) - 120))
     if key_levels and (p_id == 'S3' or s_id == 'S3') and key_levels.get('box_start_idx') is not None:
         start_x = min(start_x, max(0, int(key_levels['box_start_idx']) - 5))
         start_x = max(start_x, max(0, len(df) - 90))
@@ -394,8 +404,10 @@ def _plot_stock_chart_locked(
                 nh_idx_raw = key_levels.get('nearest_high_above_idx') if key_levels.get('nearest_high_above') else key_levels.get('prior_high_idx')
                 nh_x = max(start_x, int(nh_idx_raw)) if nh_idx_raw is not None else start_x
                 ax1.hlines(nh, xmin=nh_x, xmax=last_idx + 1.0, color='#dc2626', linestyle='--', linewidth=1.6, label=f'前高: ${nh:.2f}', zorder=4)
-                tx = max(start_x + 0.5, min(nh_x, last_idx - 10))
-                ax1.text(tx, nh, f" 前高: {nh:.2f}", color='#b91c1c', va='bottom', fontsize=9, fontweight='bold', bbox=_label_bbox, zorder=6)
+                if nh_x <= last_idx - 5:
+                    ax1.text(nh_x + 0.8, nh, f"前高: {nh:.2f}", color='#b91c1c', ha='left', va='bottom', fontsize=9, fontweight='bold', bbox=_label_bbox, zorder=6)
+                else:
+                    ax1.text(nh_x - 0.6, nh, f"前高: {nh:.2f}", color='#b91c1c', ha='right', va='bottom', fontsize=9, fontweight='bold', bbox=_label_bbox, zorder=6)
 
             # 若今日是買點 (Category A)，畫出突破頸線
             if category == 'A' and key_levels.get('neckline') and key_levels['neckline'] > 0:

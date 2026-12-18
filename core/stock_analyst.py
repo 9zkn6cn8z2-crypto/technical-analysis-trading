@@ -523,7 +523,7 @@ def evaluate_s2_breakout(df: pd.DataFrame) -> Dict[str, Any]:
     is_match = sig is not None
     is_breakout = c_p >= prior_high
     is_volume_fueled = vol_ratio >= 1.3
-    is_close_to_high = (-3.5 <= dist_to_high_pct < 0.0)
+    is_close_to_high = (-10.0 <= dist_to_high_pct < 0.0)
     is_close = (not is_match) and above_ma60 and (is_close_to_high or is_breakout)
 
     if is_match:
@@ -544,7 +544,7 @@ def evaluate_s2_breakout(df: pd.DataFrame) -> Dict[str, Any]:
     if is_match:
         maturity_score = 100.0 + min(50.0, vol_ratio * 10.0)
     elif is_close and is_close_to_high:
-        maturity_score = 70.0 + (3.5 - abs(dist_to_high_pct)) * 5.0
+        maturity_score = 70.0 + max(0.0, 10.0 - abs(dist_to_high_pct)) * 2.0
     elif is_close and is_breakout:
         maturity_score = 65.0
     else:

@@ -478,12 +478,19 @@ def evaluate_s2_breakout(df: pd.DataFrame) -> Dict[str, Any]:
     prior_high = float(window_df['High'].max()) if len(window_df) > 0 else c_p
     prior_high_idx = int(np.argmax(window_df['High'].values)) + max(0, len(df) - 1 - lookback) if len(window_df) > 0 else 0
 
-    # 2. 找出近 60 日內上方最近的前高 (若現價低於 60 日前高，找大於現價且最近的一個轉折高點)
+    # 2. 找出近 N 日內上方「最近且尚未被突破」的轉折前高 (對齊 S2_breakout 由近往回找的邏輯)
     pivots = extract_diagnostic_zigzag(df, atr_multiplier=1.2)
     win_start_idx = max(0, len(df) - 1 - lookback)
     highs_above = [p for p in pivots if p[0] == 'H' and win_start_idx <= p[2] < len(df) - 1 and p[1] > c_p]
-    if highs_above:
-        nearest_high_above_p = min(highs_above, key=lambda p: p[1])
+    unbroken_highs = [
+        p for p in highs_above
+        if (p[2] + 1 >= len(df) - 1) or (float(df['High'].iloc[p[2] + 1:-1].max()) <= p[1] + 1e-6)
+    ]
+    if unbroken_highs:
+        nearest_high_above_p = max(unbroken_highs, key=lambda p: p[2])
+        nearest_high_above = float(nearest_high_above_p[1])
+    elif highs_above:
+        nearest_high_above_p = max(highs_above, key=lambda p: p[2])
         nearest_high_above = float(nearest_high_above_p[1])
     else:
         nearest_high_above = prior_high

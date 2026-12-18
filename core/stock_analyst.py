@@ -490,6 +490,16 @@ def evaluate_s2_breakout(df: pd.DataFrame) -> Dict[str, Any]:
         nearest_high_above_p = max(unbroken_highs, key=lambda p: p[2])
         nearest_high_above = float(nearest_high_above_p[1])
         nearest_high_above_idx = int(nearest_high_above_p[2])
+        # 若同區間 (30 個交易日內) 有誤差在 NECK_ZONE_PCT (3%) 內的未突破前高，對齊 S2 頸線區間合併並取最高點與較早起點
+        zone_lower = 1.0 - S2_CONFIG['NECK_ZONE_PCT']
+        zone_upper = 1.0 + S2_CONFIG['NECK_ZONE_PCT']
+        zone_pts = [nearest_high_above_p]
+        for p in reversed([u for u in unbroken_highs if u[2] < nearest_high_above_idx and (nearest_high_above_idx - u[2]) <= 30]):
+            if (nearest_high_above * zone_lower) <= p[1] <= (nearest_high_above * zone_upper):
+                zone_pts.append(p)
+        if len(zone_pts) > 1:
+            nearest_high_above_idx = int(min(p[2] for p in zone_pts))
+            nearest_high_above = float(max(p[1] for p in zone_pts))
     elif highs_above:
         nearest_high_above_p = max(highs_above, key=lambda p: p[2])
         nearest_high_above = float(nearest_high_above_p[1])

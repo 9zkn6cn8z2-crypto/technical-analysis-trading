@@ -293,17 +293,19 @@ def _plot_stock_chart_locked(
                 if len(visible_pivots) >= 2:
                     zx = [p[2] for p in visible_pivots]
                     zy = [p[1] for p in visible_pivots]
-                    ax1.plot(zx, zy, color='#eab308', linewidth=1.3, linestyle='--', alpha=0.55, label='S1 轉折線(次)', zorder=2)
+                    ax1.plot(zx, zy, color='#eab308', linewidth=1.4, linestyle='--', alpha=0.8, label='S1 轉折線(次)', zorder=5)
                 for p in key_levels.get('last_2_highs', []):
                     if p[2] >= start_x:
-                        ax1.scatter(p[2], p[1], color='#ef4444', s=20, alpha=0.55, zorder=2)
+                        ax1.scatter(p[2], p[1], color='#ef4444', s=24, alpha=0.75, zorder=5)
+                        ax1.text(p[2], p[1] * 1.005, f"H: {p[1]:.2f}", color='#ef4444', ha='center', va='bottom', fontsize=8, alpha=0.85, zorder=5)
                 for p in key_levels.get('last_2_lows', []):
                     if p[2] >= start_x:
-                        ax1.scatter(p[2], p[1], color='#10b981', s=20, alpha=0.55, zorder=2)
+                        ax1.scatter(p[2], p[1], color='#10b981', s=24, alpha=0.75, zorder=5)
+                        ax1.text(p[2], p[1] * 0.995, f"L: {p[1]:.2f}", color='#10b981', ha='center', va='top', fontsize=8, alpha=0.85, zorder=5)
                 if key_levels.get('prior_low') and key_levels['prior_low'] > 0:
                     pl = key_levels['prior_low']
-                    ax1.hlines(pl, xmin=start_x, xmax=last_idx + 1.2, color='#34d399', linestyle=':', linewidth=1.1, alpha=0.65, label=f'前低支撐: ${pl:.2f}(次)', zorder=2)
-                    ax1.text(last_idx + 1.3, pl, f" 前低: {pl:.2f}", color='#10b981', va='center', fontsize=8, alpha=0.75)
+                    ax1.hlines(pl, xmin=start_x, xmax=last_idx + 1.0, color='#10b981', linestyle=':', linewidth=1.3, alpha=0.75, label=f'前低支撐: ${pl:.2f}(次)', zorder=3)
+                    ax1.text(start_x + 0.5, pl, f" 前低支撐: {pl:.2f}", color='#059669', va='bottom', fontsize=8.5, fontweight='bold', alpha=0.85)
 
             elif s_id == 'S2' and (key_levels.get('nearest_high_above') or key_levels.get('prior_high')):
                 ph = key_levels.get('nearest_high_above') or key_levels.get('prior_high')

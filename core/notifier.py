@@ -344,9 +344,9 @@ def _plot_stock_chart_locked(
             elif s_id == 'S3' and key_levels.get('box_top') and key_levels.get('box_bottom'):
                 bt, bb = key_levels['box_top'], key_levels['box_bottom']
                 b_start = max(start_x, key_levels.get('box_start_idx', len(df) - 25))
-                ax1.hlines(bt, xmin=b_start, xmax=last_idx, color='#c4b5fd', linestyle=':', linewidth=1.0, alpha=0.6, zorder=2)
-                ax1.hlines(bb, xmin=b_start, xmax=last_idx, color='#c4b5fd', linestyle=':', linewidth=1.0, alpha=0.6, zorder=2)
-                ax1.fill_between(range(b_start, last_idx + 1), bb, bt, color='#c4b5fd', alpha=0.06, zorder=1)
+                ax1.hlines(bt, xmin=b_start, xmax=last_idx, color='#7c3aed', linestyle='--', linewidth=1.3, alpha=0.75, label=f'S3 箱體(次): ${bb:.2f}~${bt:.2f}', zorder=2)
+                ax1.hlines(bb, xmin=b_start, xmax=last_idx, color='#7c3aed', linestyle='--', linewidth=1.3, alpha=0.75, zorder=2)
+                ax1.fill_between(range(b_start, last_idx + 1), bb, bt, color='#7c3aed', alpha=0.14, zorder=1)
 
             elif s_id == 'S4' and key_levels.get('mother_high') and key_levels.get('mother_low'):
                 mh, ml = key_levels['mother_high'], key_levels['mother_low']
@@ -430,9 +430,9 @@ def _plot_stock_chart_locked(
             if key_levels.get('box_top') and key_levels.get('box_bottom'):
                 bt, bb = key_levels['box_top'], key_levels['box_bottom']
                 b_start = max(start_x, key_levels.get('box_start_idx', len(df) - 25))
-                ax1.hlines(bt, xmin=b_start, xmax=last_idx, color='#8b5cf6', linestyle='-', linewidth=1.6, label=f'箱頂: ${bt:.2f}', zorder=3)
-                ax1.hlines(bb, xmin=b_start, xmax=last_idx, color='#8b5cf6', linestyle='-', linewidth=1.6, label=f'箱底: ${bb:.2f}', zorder=3)
-                ax1.fill_between(range(b_start, last_idx + 1), bb, bt, color='#8b5cf6', alpha=0.16, zorder=2)
+                ax1.hlines(bt, xmin=b_start, xmax=last_idx, color='#6d28d9', linestyle='-', linewidth=1.8, label=f'箱頂: ${bt:.2f}', zorder=3)
+                ax1.hlines(bb, xmin=b_start, xmax=last_idx, color='#6d28d9', linestyle='-', linewidth=1.8, label=f'箱底: ${bb:.2f}', zorder=3)
+                ax1.fill_between(range(b_start, last_idx + 1), bb, bt, color='#7c3aed', alpha=0.22, zorder=2)
                 ax1.text(b_start + 0.5, bt, f" 箱頂: {bt:.2f}", color='#6d28d9', va='bottom', fontsize=9, fontweight='bold', bbox=_label_bbox, zorder=6)
                 ax1.text(b_start + 0.5, bb, f" 箱底: {bb:.2f}", color='#6d28d9', va='top', fontsize=9, fontweight='bold', bbox=_label_bbox, zorder=6)
 

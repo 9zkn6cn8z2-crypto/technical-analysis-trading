@@ -814,10 +814,10 @@ def evaluate_s4_inside_bar(df: pd.DataFrame) -> Dict[str, Any]:
         status_text = f"🟡 強勢壓縮中：已在 {mother_date} 母K內橫盤壓縮 {compression_days} 天，收盤距母K高點 ${mother_high:.2f} 僅 {dist_top_pct:.1f}%，等待帶量突破。"
     elif has_mother and not above_ma60 and near_ma60_limitup and above_mother_low and near_mother_top and within_consol_limit:
         status_text = f"🟡 低於季線待站上：已在 {mother_date} 母K內壓縮 {compression_days} 天，但現價暫低於 60MA，須強攻站上季線才算有效買點。"
-    elif has_mother and not above_ma60:
-        status_text = f"🔴 跌破季線：現價低於 60MA，S4 母子壓縮結構已遭破壞。"
     elif has_mother and not within_consol_limit:
         status_text = f"⚪ 壓縮逾時：已在母K內整理 {compression_days} 天（超過 {S4_CONFIG['MAX_CONSOL_DAYS']} 天上限），動能已鈍化。"
+    elif has_mother and not above_ma60:
+        status_text = f"🔴 跌破季線：現價低於 60MA，S4 母子壓縮結構已遭破壞。"
     elif has_mother:
         status_text = f"⚪ 弱勢壓縮：雖在母K內部震盪 {compression_days} 天，但收盤距母K高點 ${mother_high:.2f} 超過 8%（位階 {pos_in_mother_pct:.0f}%），動能偏弱。"
     else:

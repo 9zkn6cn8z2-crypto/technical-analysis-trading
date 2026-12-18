@@ -547,8 +547,8 @@ def evaluate_s2_breakout(df: pd.DataFrame) -> Dict[str, Any]:
         status_text = f"🟢 符合買點：{sig.reason}"
     elif not above_ma60:
         status_text = f"🔴 跌破季線：現價低於 60MA，S2 創高多頭結構已遭破壞。"
-    elif is_breakout and not is_volume_fueled:
-        status_text = f"🟡 突破警示：今日收盤跨越前高 ${prior_high:.2f}，但未達回測買點量能或結構條件，需慎防假突破。"
+    elif is_breakout:
+        status_text = f"🟡 突破觀察：今日現價 (${c_p:.2f}) 已站上前高 ${prior_high:.2f} (+{abs(dist_to_high_pct):.1f}%)，但尚未達回測買點漲幅 (+{S2_CONFIG['CORE_THRESHOLD']*100:.1f}%)、量能或純紅K結構條件。"
     elif is_close_to_high:
         status_text = f"🟡 蓄勢待發：現價距離 {lookback} 日前高 ${prior_high:.2f} 僅差 {abs(dist_to_high_pct):.1f}%，等待帶量逾 {vol_ma20*1.3/1000:.0f} 張一舉衝關。"
     elif dist_to_high_pct < -10.0:

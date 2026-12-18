@@ -442,12 +442,15 @@ def _plot_stock_chart_locked(
                 zx = [p[2] for p in visible_pivots]
                 zy = [p[1] for p in visible_pivots]
                 ax1.plot(zx, zy, color='#facc15', linewidth=1.8, linestyle='-', label='S3 轉折線', zorder=4)
-                for p in visible_pivots:
+                skip_prices = [x for x in (key_levels.get('box_top'), key_levels.get('box_bottom'), key_levels.get('nearest_high_above')) if x]
+                for p in visible_pivots[-4:]:
                     if p[2] >= start_x and p[0] in ('H', 'L'):
+                        if any(abs(p[1] - sp) / sp < 0.002 for sp in skip_prices):
+                            continue
                         va = 'bottom' if p[0] == 'H' else 'top'
                         mult = 1.005 if p[0] == 'H' else 0.995
                         col = '#ef4444' if p[0] == 'H' else '#10b981'
-                        ax1.text(p[2], p[1] * mult, f"{p[1]:.2f}", color=col, ha='center', va=va, fontsize=8, fontweight='bold', zorder=5)
+                        ax1.text(p[2], p[1] * mult, f"{p[1]:.2f}", color=col, ha='center', va=va, fontsize=8.5, fontweight='bold', bbox=_label_bbox, zorder=6)
 
         elif p_id == 'S4':
             # S4：母K 高低點平行向右延伸色塊 + 高低點標價格

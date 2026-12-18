@@ -76,5 +76,18 @@
         "active_holdings": 0,
         "note": "🔴 大盤空頭警戒，紀律空手保護資金",
         "updated_at": "2026-12-17 14:32:26"
+    },
+    "2026-12-18": {
+        "date": "2026-12-18",
+        "regime": "BEAR",
+        "close_0050": 90.0,
+        "ma20_0050": 91.48,
+        "ma60_0050": 101.48,
+        "watchlist_count": 29,
+        "new_picks": 0,
+        "settled_today": 0,
+        "active_holdings": 0,
+        "note": "🔴 大盤空頭警戒，紀律空手保護資金",
+        "updated_at": "2026-12-18 14:32:24"
     }
 }

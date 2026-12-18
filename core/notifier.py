@@ -327,9 +327,9 @@ def _plot_stock_chart_locked(
                     pl_x = max(start_x, pl_matches[-1]) if pl_matches else start_x
                     ax1.hlines(pl, xmin=pl_x, xmax=last_idx + 1.0, color='#10b981', linestyle=':', linewidth=1.5, alpha=0.85, label=f'前低支撐: ${pl:.2f}(次)', zorder=3)
                     if pl_x <= last_idx - 6:
-                        ax1.text(pl_x + 0.6, pl, f"前低支撐: {pl:.2f}", color='#047857', ha='left', va='bottom', fontsize=9, fontweight='bold', bbox=_label_bbox, zorder=6)
+                        ax1.text(last_idx + 0.4, pl, f"前低支撐: {pl:.2f}", color='#047857', ha='right', va='bottom', fontsize=9, fontweight='bold', bbox=_label_bbox, zorder=6)
                     else:
-                        ax1.text(pl_x, pl, f"前低支撐: {pl:.2f}", color='#047857', ha='right', va='bottom', fontsize=9, fontweight='bold', bbox=_label_bbox, zorder=6)
+                        ax1.text(pl_x - 0.8, pl, f"前低支撐: {pl:.2f}", color='#047857', ha='right', va='bottom', fontsize=9, fontweight='bold', bbox=_label_bbox, zorder=6)
 
             elif s_id == 'S2' and (key_levels.get('nearest_high_above') or key_levels.get('prior_high')):
                 ph = key_levels.get('nearest_high_above') or key_levels.get('prior_high')
@@ -395,14 +395,18 @@ def _plot_stock_chart_locked(
                 shape_label = {'bowl': 'S2 碗形回檔', 'W': 'S2 W型回檔', 'V': 'S2 V型回檔'}.get(curve_shape, 'S2 回檔線')
                 _draw_s2_curve(ax1, curve_pts, curve_shape, start_x, color='#0ea5e9', linewidth=2.0, label=shape_label, zorder=4)
 
-            if key_levels.get('neckline_low') and key_levels['neckline_low'] > 0:
+            if key_levels.get('neckline_low') and key_levels['neckline_low'] > 0 and len(curve_pts) >= 3:
                 nl = key_levels['neckline_low']
-                # 標示回檔低點價格
+                # 標示回檔低點價格（僅對齊實際曲線上存在之最低轉折點，避免懸空誤標）
                 low_pts = [p for p in curve_pts if abs(p[1] - nl) < 1e-4]
-                nl_x = low_pts[0][0] if low_pts else (start_x + last_idx) // 2
+                if not low_pts:
+                    min_pt = min(curve_pts[1:-1], key=lambda p: p[1])
+                    nl_x, nl_val = min_pt[0], min_pt[1]
+                else:
+                    nl_x, nl_val = low_pts[0][0], nl
                 if nl_x >= start_x:
-                    ax1.scatter(nl_x, nl, color='#0ea5e9', s=38, zorder=5)
-                    ax1.text(nl_x, nl * 0.993, f"回檔低: {nl:.2f}", color='#0369a1', ha='center', va='top', fontsize=9, fontweight='bold', bbox=_label_bbox, zorder=6)
+                    ax1.scatter(nl_x, nl_val, color='#0ea5e9', s=38, zorder=5)
+                    ax1.text(nl_x, nl_val * 0.993, f"回檔低: {nl_val:.2f}", color='#0369a1', ha='center', va='top', fontsize=9, fontweight='bold', bbox=_label_bbox, zorder=6)
 
             # 近 N 日前高水平線 (從該轉折高點起往右延伸，不橫跨左側無關 K 棒)
             nh = key_levels.get('nearest_high_above') or key_levels.get('prior_high')

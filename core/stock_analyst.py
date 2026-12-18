@@ -472,19 +472,20 @@ def evaluate_s2_breakout(df: pd.DataFrame) -> Dict[str, Any]:
     vol = float(today['Volume'])
     vol_ma20 = float(today['Vol_MA20']) if 'Vol_MA20' in today and today['Vol_MA20'] > 0 else 1.0
 
-    # 1. 近 N 日前高 (對齊 S2_CONFIG['LOOKBACK_DAYS']，排除今日)
+    # 1. 近 N 日前高 (對齊 S2_CONFIG['LOOKBACK_DAYS'] 與 MIN_CONSOLIDATION，避免把昨天高點當成大底起點)
     lookback = min(S2_CONFIG['LOOKBACK_DAYS'], len(df) - 1)
-    window_df = df.iloc[-(lookback + 1):-1] if lookback > 0 else df.iloc[:-1]
+    min_consol = min(S2_CONFIG.get('MIN_CONSOLIDATION', 5), max(1, lookback - 1))
+    window_df = df.iloc[-(lookback + 1):-min_consol] if lookback > min_consol else df.iloc[:-1]
     prior_high = float(window_df['High'].max()) if len(window_df) > 0 else c_p
     prior_high_idx = int(np.argmax(window_df['High'].values)) + max(0, len(df) - 1 - lookback) if len(window_df) > 0 else 0
 
-    # 2. 找出近 N 日內上方「最近且尚未被突破」的轉折前高 (對齊 S2_breakout 由近往回找的邏輯)
+    # 2. 找出近 N 日內上方「最近且尚未被突破（含今日盤中）」的轉折前高
     pivots = extract_diagnostic_zigzag(df, atr_multiplier=1.2)
     win_start_idx = max(0, len(df) - 1 - lookback)
     highs_above = [p for p in pivots if p[0] == 'H' and win_start_idx <= p[2] < len(df) - 1 and p[1] > c_p]
     unbroken_highs = [
         p for p in highs_above
-        if (p[2] + 1 >= len(df) - 1) or (float(df['High'].iloc[p[2] + 1:-1].max()) <= p[1] + 1e-6)
+        if (p[2] + 1 >= len(df)) or (float(df['High'].iloc[p[2] + 1:].max()) <= p[1] + 1e-6)
     ]
     if unbroken_highs:
         nearest_high_above_p = max(unbroken_highs, key=lambda p: p[2])
@@ -500,10 +501,6 @@ def evaluate_s2_breakout(df: pd.DataFrame) -> Dict[str, Any]:
         if len(zone_pts) > 1:
             nearest_high_above_idx = int(min(p[2] for p in zone_pts))
             nearest_high_above = float(max(p[1] for p in zone_pts))
-    elif highs_above:
-        nearest_high_above_p = max(highs_above, key=lambda p: p[2])
-        nearest_high_above = float(nearest_high_above_p[1])
-        nearest_high_above_idx = int(nearest_high_above_p[2])
     else:
         nearest_high_above = prior_high
         nearest_high_above_idx = prior_high_idx

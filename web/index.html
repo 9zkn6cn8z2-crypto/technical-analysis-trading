@@ -1305,7 +1305,7 @@
             <div class="p-2 rounded-xl bg-slate-50 border border-slate-200"><div class="text-[11px] text-slate-500">收盤價</div><div class="font-bold text-sm tabular-nums">$${d.close.toFixed(2)}</div></div>
             <div class="p-2 rounded-xl bg-rose-50/70 border border-rose-100"><div class="text-[11px] text-rose-600">預估漲停</div><div class="font-bold text-sm text-rose-700 tabular-nums">$${d.est_limit_up.toFixed(2)}</div></div>
             <div class="p-2 rounded-xl bg-emerald-50/70 border border-emerald-100"><div class="text-[11px] text-emerald-700">防禦停損</div><div class="font-bold text-sm text-emerald-800 tabular-nums">$${d.stop_loss.toFixed(2)}</div></div>
-            <div class="p-2 rounded-xl bg-amber-50/70 border border-amber-100"><div class="text-[11px] text-amber-700">停損幅度</div><div class="font-bold text-sm text-amber-800 tabular-nums">-${d.stop_pct.toFixed(1)}%</div></div>
+            <div class="p-2 rounded-xl bg-amber-50/70 border border-amber-100"><div class="text-[11px] text-amber-700">停損幅度</div><div class="font-bold text-sm text-amber-800 tabular-nums">-${Math.abs(d.stop_pct).toFixed(1)}%</div></div>
           </div>
           ${d.chart_url ? `
             <div class="relative group cursor-zoom-in" onclick="openLightbox('${d.chart_url}')">

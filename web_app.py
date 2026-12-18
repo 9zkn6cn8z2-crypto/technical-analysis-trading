@@ -380,18 +380,38 @@ def diagnose_stock(ticker: str, request: Request):
         raise HTTPException(status_code=404, detail=res.get("error", "查無此股票"))
     chart_url = f"/charts/{os.path.basename(chart_path)}?t={int(time.time())}" if chart_path and os.path.exists(chart_path) else ""
     close_p = float(res["today_close"])
-    rec_stop = float(res.get("recommended_stop") or round(close_p * 0.95, 2))
     est_lu = float(calc_twse_limit_up(close_p))
+    rec_stop = float(res.get("recommended_stop") or 0.0)
+    if rec_stop <= 0 or rec_stop >= close_p:
+        rec_stop = round(close_p * 0.95, 2)
     primary = res.get("primary_pattern") or {}
+    cat = res.get("category", "NONE")
+    if cat == "NONE":
+        wl_strats = []
+        if os.path.exists(config.WATCHLIST_FILE):
+            try:
+                with open(config.WATCHLIST_FILE, "r", encoding="utf-8") as f:
+                    wl_data = json.load(f)
+                info = wl_data.get(res["ticker"])
+                if isinstance(info, dict):
+                    wl_strats = [s.get("id", "") for s in info.get("strategies", []) if isinstance(s, dict)]
+            except Exception:
+                pass
+        if wl_strats:
+            primary_name = f"盤前預篩候選 ({'+'.join(wl_strats)}｜攻漲停 ${est_lu:.2f} 觸發)"
+        else:
+            primary_name = "尚未觸發策略買點（純均線走勢）"
+    else:
+        primary_name = primary.get("strategy_name", "技術面綜合診斷")
     return {
         "ticker": res["ticker"],
         "name": res["stock_name"],
         "close": close_p,
         "est_limit_up": est_lu,
         "stop_loss": rec_stop,
-        "stop_pct": round(((close_p - rec_stop) / close_p * 100.0), 1) if close_p > 0 else 5.0,
-        "primary_name": primary.get("strategy_name", "技術面綜合診斷"),
-        "category": res["category"],
+        "stop_pct": round(abs((close_p - rec_stop) / close_p * 100.0), 1) if close_p > 0 else 5.0,
+        "primary_name": primary_name,
+        "category": cat,
         "chart_url": chart_url,
         "ai_text": ai_text,
     }

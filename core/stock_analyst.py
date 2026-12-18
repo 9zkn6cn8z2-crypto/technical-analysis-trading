@@ -536,7 +536,9 @@ def evaluate_s2_breakout(df: pd.DataFrame) -> Dict[str, Any]:
     vol_ratio = vol / (vol_ma20 + 1e-9)
 
     sig = check_s2_signal(calculate_base_indicators(df))
-    above_ma60 = (c_p >= float(df['MA60'].iloc[-1])) if ('MA60' in df.columns and pd.notna(df['MA60'].iloc[-1])) else True
+    ma60_val = float(df['MA60'].iloc[-1]) if ('MA60' in df.columns and pd.notna(df['MA60'].iloc[-1])) else c_p
+    above_ma60 = c_p >= ma60_val
+    near_ma60_limitup = (c_p * 1.10) >= ma60_val
     is_match = sig is not None
     is_breakout = c_p >= prior_high
     is_volume_fueled = vol_ratio >= 1.3
@@ -545,6 +547,8 @@ def evaluate_s2_breakout(df: pd.DataFrame) -> Dict[str, Any]:
 
     if is_match:
         status_text = f"🟢 符合買點：{sig.reason}"
+    elif not above_ma60 and near_ma60_limitup and (is_close_to_high or is_breakout):
+        status_text = f"🟡 低於季線待站上：現價暫低於 60MA (${ma60_val:.2f})，距離前高 ${prior_high:.2f} {abs(dist_to_high_pct):.1f}%，須強攻站上季線才算有效買點。"
     elif not above_ma60:
         status_text = f"🔴 跌破季線：現價低於 60MA，S2 創高多頭結構已遭破壞。"
     elif is_breakout:
@@ -564,6 +568,8 @@ def evaluate_s2_breakout(df: pd.DataFrame) -> Dict[str, Any]:
         maturity_score = 70.0 + max(0.0, 10.0 - abs(dist_to_high_pct)) * 2.0
     elif is_close and is_breakout:
         maturity_score = 65.0
+    elif (not above_ma60) and near_ma60_limitup and (is_close_to_high or is_breakout):
+        maturity_score = 48.0 + max(0.0, 10.0 - abs(dist_to_high_pct))
     else:
         maturity_score = max(0.0, 30.0 + dist_to_high_pct) if (above_ma60 and dist_to_high_pct > -30.0) else 0.0
 
@@ -663,10 +669,14 @@ def evaluate_s3_darvas_box(df: pd.DataFrame) -> Dict[str, Any]:
     # 只要有效達瓦斯箱體還在（未破箱底重置）且守在 60MA 之上，即使處於箱體中段或下緣仍屬 S3 觀察中
     is_close = (not is_match) and has_valid_box and above_ma60
 
+    near_ma60_limitup = (c_p * 1.10) >= (float(df['MA60'].iloc[-1]) if ('MA60' in df.columns and pd.notna(df['MA60'].iloc[-1])) else c_p)
+
     if is_match:
         status_text = f"🟢 符合買點：{sig.reason}"
     elif not has_valid_box:
         status_text = "🔴 無有效達瓦斯箱體：目前尚未築底完成或已跌破前箱底重置，無箱體突破結構。"
+    elif not above_ma60 and near_ma60_limitup:
+        status_text = f"🟡 低於季線待站上：現價暫低於 60MA，雖有箱體輪廓 (${box_bottom:.2f}~${box_top:.2f}) 須強攻站上季線才算有效買點。"
     elif not above_ma60:
         status_text = f"🔴 跌破季線：現價低於 60MA，雖有箱體輪廓 (${box_bottom:.2f}~${box_top:.2f}) 但中期趨勢偏空。"
     elif is_at_top or is_breakout:
@@ -683,6 +693,8 @@ def evaluate_s3_darvas_box(df: pd.DataFrame) -> Dict[str, Any]:
         maturity_score = 65.0 + max(0.0, position_in_box_pct - 80.0) * 1.5
     elif is_close:
         maturity_score = 50.0 + max(0.0, min(80.0, position_in_box_pct)) * 0.18
+    elif has_valid_box and (not above_ma60) and near_ma60_limitup:
+        maturity_score = 45.0 + max(0.0, min(100.0, position_in_box_pct)) * 0.12
     elif has_valid_box:
         maturity_score = max(0.0, position_in_box_pct * 0.3)
 
@@ -793,11 +805,15 @@ def evaluate_s4_inside_bar(df: pd.DataFrame) -> Dict[str, Any]:
     above_mother_low = has_mother and c_p >= mother_low
     is_close = (not is_match) and above_ma60 and above_mother_low and near_mother_top and within_consol_limit
 
+    near_ma60_limitup = (c_p * 1.10) >= (float(df['MA60'].iloc[-1]) if ('MA60' in df.columns and pd.notna(df['MA60'].iloc[-1])) else c_p)
+
     if is_match:
         status_text = f"🟢 符合買點：{sig.reason}"
     elif is_close:
         dist_top_pct = max(0.0, (mother_high - c_p) / mother_high * 100.0)
         status_text = f"🟡 強勢壓縮中：已在 {mother_date} 母K內橫盤壓縮 {compression_days} 天，收盤距母K高點 ${mother_high:.2f} 僅 {dist_top_pct:.1f}%，等待帶量突破。"
+    elif has_mother and not above_ma60 and near_ma60_limitup and above_mother_low and near_mother_top and within_consol_limit:
+        status_text = f"🟡 低於季線待站上：已在 {mother_date} 母K內壓縮 {compression_days} 天，但現價暫低於 60MA，須強攻站上季線才算有效買點。"
     elif has_mother and not above_ma60:
         status_text = f"🔴 跌破季線：現價低於 60MA，S4 母子壓縮結構已遭破壞。"
     elif has_mother and not within_consol_limit:
@@ -812,6 +828,8 @@ def evaluate_s4_inside_bar(df: pd.DataFrame) -> Dict[str, Any]:
         maturity_score = 100.0 + compression_days * 3.0
     elif is_close:
         maturity_score = 65.0 + max(0.0, pos_in_mother_pct - 50.0) + compression_days * 2.0
+    elif has_mother and (not above_ma60) and near_ma60_limitup and above_mother_low and near_mother_top and within_consol_limit:
+        maturity_score = 48.0 + compression_days * 1.0
     elif has_mother and above_ma60 and within_consol_limit:
         maturity_score = 30.0
     elif has_mother:
@@ -888,13 +906,14 @@ def analyze_stock_full(query: str, target_date: Optional[str] = None) -> Dict[st
     primary_pattern = sorted_strategies[0]
     secondary_pattern = sorted_strategies[1] if len(sorted_strategies) > 1 and sorted_strategies[1].get('maturity_score', 0.0) >= 40.0 else None
 
-    # 5. 判斷整體型態類別 (A: 今日是買點, B: 準備是買點 [須站上 60MA], C: 空頭或不符合)
+    # 5. 判斷整體型態類別 (A: 今日是買點, B: 準備是買點或漲停可站上 60MA 之結構, C: 空頭或不符合)
     ma60_val = float(today['MA60']) if not pd.isna(today.get('MA60')) else c_p
     above_ma60 = c_p > ma60_val
+    near_ma60_limitup = (c_p * 1.10) >= ma60_val
     if primary_pattern.get('is_match'):
         category = 'A'
         has_pattern = True
-    elif above_ma60 and (primary_pattern.get('is_close') or primary_pattern.get('maturity_score', 0.0) >= 50.0):
+    elif (above_ma60 and (primary_pattern.get('is_close') or primary_pattern.get('maturity_score', 0.0) >= 50.0)) or (near_ma60_limitup and primary_pattern.get('maturity_score', 0.0) >= 45.0):
         category = 'B'
         has_pattern = True
     else:

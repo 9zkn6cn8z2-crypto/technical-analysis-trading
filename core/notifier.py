@@ -313,13 +313,19 @@ def _plot_stock_chart_locked(
                         ax1.text(p[2], p[1] * 0.995, f"L: {p[1]:.2f}", color='#047857', ha='center', va='top', fontsize=8.5, fontweight='bold', bbox=_label_bbox, zorder=6)
                 if key_levels.get('prior_low') and key_levels['prior_low'] > 0:
                     pl = key_levels['prior_low']
-                    ax1.hlines(pl, xmin=start_x, xmax=last_idx + 1.0, color='#10b981', linestyle=':', linewidth=1.5, alpha=0.85, label=f'前低支撐: ${pl:.2f}(次)', zorder=3)
-                    ax1.text(start_x + 0.5, pl, f" 前低支撐: {pl:.2f}", color='#047857', va='bottom', fontsize=9, fontweight='bold', bbox=_label_bbox, zorder=6)
+                    pl_matches = [p[2] for p in key_levels.get('last_2_lows', []) if abs(p[1] - pl) < 1e-4]
+                    pl_x = max(start_x, pl_matches[-1]) if pl_matches else start_x
+                    ax1.hlines(pl, xmin=pl_x, xmax=last_idx + 1.0, color='#10b981', linestyle=':', linewidth=1.5, alpha=0.85, label=f'前低支撐: ${pl:.2f}(次)', zorder=3)
+                    tx = max(start_x + 0.5, min(pl_x, last_idx - 12))
+                    ax1.text(tx, pl, f" 前低支撐: {pl:.2f}", color='#047857', va='bottom', fontsize=9, fontweight='bold', bbox=_label_bbox, zorder=6)
 
             elif s_id == 'S2' and (key_levels.get('nearest_high_above') or key_levels.get('prior_high')):
                 ph = key_levels.get('nearest_high_above') or key_levels.get('prior_high')
-                ax1.hlines(ph, xmin=start_x, xmax=last_idx + 1.2, color='#ef4444', linestyle=':', linewidth=1.3, alpha=0.8, label=f'前高: ${ph:.2f}(次)', zorder=2)
-                ax1.text(start_x + 0.5, ph, f" 前高: {ph:.2f}", color='#b91c1c', va='bottom', fontsize=8.5, fontweight='bold', bbox=_label_bbox, zorder=6)
+                ph_idx_raw = key_levels.get('nearest_high_above_idx') if key_levels.get('nearest_high_above') else key_levels.get('prior_high_idx')
+                ph_x = max(start_x, int(ph_idx_raw)) if ph_idx_raw is not None else start_x
+                ax1.hlines(ph, xmin=ph_x, xmax=last_idx + 1.0, color='#ef4444', linestyle=':', linewidth=1.3, alpha=0.8, label=f'前高: ${ph:.2f}(次)', zorder=2)
+                tx = max(start_x + 0.5, min(ph_x, last_idx - 10))
+                ax1.text(tx, ph, f" 前高: {ph:.2f}", color='#b91c1c', va='bottom', fontsize=8.5, fontweight='bold', bbox=_label_bbox, zorder=6)
 
             elif s_id == 'S3' and key_levels.get('box_top') and key_levels.get('box_bottom'):
                 bt, bb = key_levels['box_top'], key_levels['box_bottom']
@@ -359,8 +365,11 @@ def _plot_stock_chart_locked(
 
             if key_levels.get('prior_low') and key_levels['prior_low'] > 0:
                 pl = key_levels['prior_low']
-                ax1.hlines(pl, xmin=start_x, xmax=last_idx + 1.0, color='#10b981', linestyle='--', linewidth=1.4, label=f'前低支撐: ${pl:.2f}', zorder=3)
-                ax1.text(start_x + 0.5, pl, f" 前低支撐: {pl:.2f}", color='#059669', va='bottom', fontsize=9, fontweight='bold', bbox=_label_bbox, zorder=6)
+                pl_matches = [p[2] for p in key_levels.get('last_2_lows', []) if abs(p[1] - pl) < 1e-4]
+                pl_x = max(start_x, pl_matches[-1]) if pl_matches else start_x
+                ax1.hlines(pl, xmin=pl_x, xmax=last_idx + 1.0, color='#10b981', linestyle='--', linewidth=1.4, label=f'前低支撐: ${pl:.2f}', zorder=3)
+                tx = max(start_x + 0.5, min(pl_x, last_idx - 12))
+                ax1.text(tx, pl, f" 前低支撐: {pl:.2f}", color='#059669', va='bottom', fontsize=9, fontweight='bold', bbox=_label_bbox, zorder=6)
 
         elif p_id == 'S2':
             # S2：回檔連結線 (碗形樣條曲線 / W型V型折線，畫到最新 K 棒) + 上方最近 60日前高 + 重要價格 + 今日買點畫突破頸線
@@ -379,11 +388,14 @@ def _plot_stock_chart_locked(
                     ax1.scatter(nl_x, nl, color='#0ea5e9', s=38, zorder=5)
                     ax1.text(nl_x, nl * 0.993, f"回檔低: {nl:.2f}", color='#0369a1', ha='center', va='top', fontsize=9, fontweight='bold', bbox=_label_bbox, zorder=6)
 
-            # 近 60 日前高水平線 (只畫上方最近的一條)
+            # 近 N 日前高水平線 (從該轉折高點起往右延伸，不橫跨左側無關 K 棒)
             nh = key_levels.get('nearest_high_above') or key_levels.get('prior_high')
             if nh and nh > 0:
-                ax1.hlines(nh, xmin=start_x, xmax=last_idx + 1.0, color='#dc2626', linestyle='--', linewidth=1.6, label=f'前高: ${nh:.2f}', zorder=4)
-                ax1.text(start_x + 0.5, nh, f" 前高: {nh:.2f}", color='#b91c1c', va='bottom', fontsize=9, fontweight='bold', bbox=_label_bbox, zorder=6)
+                nh_idx_raw = key_levels.get('nearest_high_above_idx') if key_levels.get('nearest_high_above') else key_levels.get('prior_high_idx')
+                nh_x = max(start_x, int(nh_idx_raw)) if nh_idx_raw is not None else start_x
+                ax1.hlines(nh, xmin=nh_x, xmax=last_idx + 1.0, color='#dc2626', linestyle='--', linewidth=1.6, label=f'前高: ${nh:.2f}', zorder=4)
+                tx = max(start_x + 0.5, min(nh_x, last_idx - 10))
+                ax1.text(tx, nh, f" 前高: {nh:.2f}", color='#b91c1c', va='bottom', fontsize=9, fontweight='bold', bbox=_label_bbox, zorder=6)
 
             # 若今日是買點 (Category A)，畫出突破頸線
             if category == 'A' and key_levels.get('neckline') and key_levels['neckline'] > 0:

@@ -757,8 +757,12 @@ def build_ai_diagnosis_result(ticker: str, target_date: str = None, unique_chart
             elif sid == 'S2':
                 if s.get('prior_high'):
                     key_levels['prior_high'] = s['prior_high']
+                if s.get('prior_high_idx') is not None:
+                    key_levels['prior_high_idx'] = s['prior_high_idx']
                 if s.get('nearest_high_above'):
                     key_levels['nearest_high_above'] = s['nearest_high_above']
+                if s.get('nearest_high_above_idx') is not None:
+                    key_levels['nearest_high_above_idx'] = s['nearest_high_above_idx']
                 if s.get('neckline'):
                     key_levels['neckline'] = s['neckline']
                 if s.get('neckline_low'):

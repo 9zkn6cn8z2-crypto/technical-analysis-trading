@@ -489,11 +489,14 @@ def evaluate_s2_breakout(df: pd.DataFrame) -> Dict[str, Any]:
     if unbroken_highs:
         nearest_high_above_p = max(unbroken_highs, key=lambda p: p[2])
         nearest_high_above = float(nearest_high_above_p[1])
+        nearest_high_above_idx = int(nearest_high_above_p[2])
     elif highs_above:
         nearest_high_above_p = max(highs_above, key=lambda p: p[2])
         nearest_high_above = float(nearest_high_above_p[1])
+        nearest_high_above_idx = int(nearest_high_above_p[2])
     else:
         nearest_high_above = prior_high
+        nearest_high_above_idx = prior_high_idx
 
     # 3. 計算頸線與回檔連結線 (從前高到最新 K 棒)
     # 找出前高之後的轉折點
@@ -571,6 +574,7 @@ def evaluate_s2_breakout(df: pd.DataFrame) -> Dict[str, Any]:
         'prior_high': prior_high,
         'prior_high_idx': prior_high_idx,
         'nearest_high_above': nearest_high_above,
+        'nearest_high_above_idx': nearest_high_above_idx,
         'neckline': neckline,
         'neckline_low': neckline_low,
         's2_curve_points': s2_curve_points,

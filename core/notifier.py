@@ -275,14 +275,19 @@ def _plot_stock_chart_locked(
     ax1.plot(df['x_idx'], df['MA60'], label=f'60MA: {ma60_val:.2f}', color='#16a34a', linestyle='--', linewidth=1.5)
 
     # 3. 方案 B：主次分層共振繪圖
-    start_x = max(0, len(df) - 45)
-    last_idx = len(df) - 1
-    end_x = last_idx + 3.2
-    last_close = float(df['Close'].iloc[-1])
-
     p_id = key_levels.get('primary_strategy_id', 'S1').upper() if key_levels else ''
     s_id = key_levels.get('secondary_strategy_id', '').upper() if key_levels else ''
     category = key_levels.get('category', 'A') if key_levels else 'C'
+
+    last_idx = len(df) - 1
+    lookback_bars = 120 if (p_id == 'S2' or s_id == 'S2') else 45
+    start_x = max(0, len(df) - lookback_bars)
+    if key_levels and (p_id == 'S3' or s_id == 'S3') and key_levels.get('box_start_idx') is not None:
+        start_x = min(start_x, max(0, int(key_levels['box_start_idx']) - 5))
+        start_x = max(start_x, max(0, len(df) - 90))
+    visible_bars = max(1, last_idx - start_x + 1)
+    end_x = last_idx + max(3.2, visible_bars * 0.075)
+    last_close = float(df['Close'].iloc[-1])
 
     _label_bbox = dict(boxstyle='round,pad=0.14', facecolor='white', edgecolor='none', alpha=0.82)
 

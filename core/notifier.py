@@ -37,16 +37,18 @@ from strategies.base import calculate_base_indicators, extract_atr_zigzag_points
 # 初始化 LINE SDK
 line_bot_api = LineBotApi(LINE_CHANNEL_ACCESS_TOKEN) if LINE_CHANNEL_ACCESS_TOKEN else None
 
-# 設定中文字型 (優先使用筆畫飽滿清晰的冬青黑體 W6；Render Linux 環境可搭配專案 fonts/NotoSansTC.ttf)
+# 設定中文字型 (優先使用筆畫飽滿清晰的冬青黑體繁體 W6；Render Linux 環境下載靜態 NotoSansTC.otf Medium 避免 Variable Font 過細)
 _font_families = ['Hiragino Sans TC W6', 'PingFang TC', 'Heiti TC', 'STHeiti', 'Arial Unicode MS', 'Noto Sans CJK TC', 'sans-serif']
 try:
     from matplotlib import font_manager as _fm
     from config import BASE_DIR as _BASE_DIR
-    _noto_path = os.path.join(_BASE_DIR, 'fonts', 'NotoSansTC.ttf')
-    if os.path.exists(_noto_path) and os.path.getsize(_noto_path) > 100_000:
-        _fm.fontManager.addfont(_noto_path)
-        _noto_name = _fm.FontProperties(fname=_noto_path).get_name()
-        _font_families.insert(0, _noto_name)
+    for _fn in ('NotoSansTC.otf', 'NotoSansTC.ttf'):
+        _noto_path = os.path.join(_BASE_DIR, 'fonts', _fn)
+        if os.path.exists(_noto_path) and os.path.getsize(_noto_path) > 100_000:
+            _fm.fontManager.addfont(_noto_path)
+            _noto_name = _fm.FontProperties(fname=_noto_path).get_name()
+            _font_families.insert(0, _noto_name)
+            break
 except Exception:
     pass
 plt.rcParams['font.sans-serif'] = _font_families

@@ -3,7 +3,7 @@ services:
     name: tw-quant-dashboard
     runtime: python
     plan: free
-    buildCommand: pip install -r requirements-web.txt && mkdir -p fonts && curl -sL -o fonts/NotoSansTC.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/notosanstc/NotoSansTC%5Bwght%5D.ttf"
+    buildCommand: pip install -r requirements-web.txt && mkdir -p fonts && curl -sL -o fonts/NotoSansTC.otf "https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/OTF/TraditionalChinese/NotoSansCJKtc-Medium.otf"
     startCommand: uvicorn web_app:app --host 0.0.0.0 --port $PORT
     envVars:
       - key: PYTHON_VERSION

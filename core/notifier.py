@@ -550,21 +550,30 @@ _MARKET_REGIME_CACHE: dict = {}
 
 def _get_market_regime_context(target_date: Optional[str] = None) -> dict:
     """取得 0050 大盤氣象 (BULL / REBOUND / BEAR) 供 AI 評分與風控提示使用。"""
-    if not os.path.exists(STATIC_DB_FILE):
-        return {'regime': 'UNKNOWN', 'close': 0.0, 'ma20': 0.0, 'ma60': 0.0, 'desc': '無大盤基準資料'}
-    try:
-        mtime = os.path.getmtime(STATIC_DB_FILE)
-    except Exception:
-        mtime = 0.0
+    mtime = 0.0
+    if os.path.exists(STATIC_DB_FILE):
+        try:
+            mtime = os.path.getmtime(STATIC_DB_FILE)
+        except Exception:
+            mtime = 0.0
 
-    cache_key = (mtime, target_date or 'latest')
+    ttl_bucket = int(time.time() // 600) if target_date is None else 0
+    cache_key = (mtime, target_date or 'latest', ttl_bucket)
     if cache_key in _MARKET_REGIME_CACHE:
         return _MARKET_REGIME_CACHE[cache_key]
 
     try:
-        with open(STATIC_DB_FILE, 'rb') as f:
-            local_db = pickle.load(f)
-        df_m = local_db.get(MARKET_TICKER)
+        df_m = None
+        if os.path.exists(STATIC_DB_FILE):
+            with open(STATIC_DB_FILE, 'rb') as f:
+                local_db = pickle.load(f)
+            df_m = local_db.get(MARKET_TICKER)
+
+        # Render 雲端環境無大型 tw_stock_db.pkl，或盤中需要即時大盤狀態時，改由 yfinance 抓 0050.TW
+        if (df_m is None or df_m.empty) or (target_date is None and not os.path.exists(STATIC_DB_FILE)):
+            import yfinance as yf
+            df_m = yf.Ticker(MARKET_TICKER).history(period='6mo', auto_adjust=False)
+
         if df_m is None or df_m.empty:
             return {'regime': 'UNKNOWN', 'close': 0.0, 'ma20': 0.0, 'ma60': 0.0, 'desc': '無 0050 歷史資料'}
         if target_date:
@@ -708,7 +717,7 @@ def _compute_quant_base_score(analysis_data: dict, market_ctx: Optional[dict] = 
     # 5. 大盤 0050 氣象動態調整 (避免空頭警戒下仍給出 90+ 誤導追價)
     if market_ctx:
         regime = market_ctx.get('regime', 'UNKNOWN')
-        strat_ids = {s.get('strategy_id') for s in analysis_data.get('all_strategies', []) if s.get('is_buy_signal') or s.get('is_ready')}
+        strat_ids = {s.get('strategy_id') for s in analysis_data.get('all_strategies', []) if s.get('is_match') or s.get('is_close')}
         if not strat_ids and primary.get('strategy_id'):
             strat_ids = {primary.get('strategy_id')}
         if regime == 'BEAR':

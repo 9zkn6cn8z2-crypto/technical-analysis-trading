@@ -467,9 +467,6 @@ def run_full_market_snapshot_scan(
             if sig:
                 signals.append(sig)
 
-        if signals and regime == 'REBOUND' and not (config.BYPASS_MARKET_FILTER or rt_cfg.get("bypass_market_filter", False)):
-            signals = [s for s in signals if s.strategy_id in ('S2', 'S3')]
-
         if signals:
             name = names_map.get(tk, tk)
             if regime == 'REBOUND' and not bypass:

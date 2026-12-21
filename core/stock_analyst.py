@@ -60,37 +60,47 @@ def resolve_ticker(query: str) -> Tuple[Optional[str], Optional[str]]:
     - '1259' -> ('1259.TWO', '安心')
     """
     query = query.strip().upper()
-    stock_names = fetch_stock_names()
+    stock_names = dict(fetch_stock_names() or {})
 
-    # 補充本地歷史快取中的股票中文名稱
-    if not stock_names:
-        stock_names = {}
-        for fn in ['data/picks_history.json', 'data/today_watchlist.json']:
-            if os.path.exists(fn):
-                try:
-                    with open(fn, 'r', encoding='utf-8') as f:
-                        data = json.load(f)
-                    if isinstance(data, dict):
-                        for k, v in data.items():
-                            if isinstance(v, list):
-                                for item in v:
-                                    if '完整代號' in item and '名稱' in item:
-                                        stock_names[item['完整代號']] = item['名稱']
-                            elif isinstance(v, dict):
-                                if 'name' in v:
-                                    stock_names[k] = v['name']
-                except Exception:
-                    pass
-        # 內建台股核心權值股快取
-        top_stocks = {
-            '2330.TW': '台積電', '2317.TW': '鴻海', '2454.TW': '聯發科', '2308.TW': '台達電',
-            '2382.TW': '廣達', '2603.TW': '長榮', '2609.TW': '陽明', '2615.TW': '萬海',
-            '2618.TW': '長榮航', '2610.TW': '華航', '1477.TW': '聚陽', '1476.TW': '儒鴻',
-            '3008.TW': '大立光', '2412.TW': '中華電', '2881.TW': '富邦金', '2882.TW': '國泰金'
-        }
-        for k, v in top_stocks.items():
-            if k not in stock_names:
-                stock_names[k] = v
+    # 補充本地歷史快取與今日訊號中的股票中文名稱（避免雲端上櫃 OpenAPI 失敗時漏掉 .TWO）
+    for fn in ['data/picks_history.json', 'data/today_watchlist.json']:
+        if os.path.exists(fn):
+            try:
+                with open(fn, 'r', encoding='utf-8') as f:
+                    data = json.load(f)
+                if isinstance(data, dict):
+                    for k, v in data.items():
+                        if isinstance(v, list):
+                            for item in v:
+                                if '完整代號' in item and '名稱' in item and item['完整代號'] not in stock_names:
+                                    stock_names[item['完整代號']] = item['名稱']
+                        elif isinstance(v, dict):
+                            if 'name' in v and k not in stock_names:
+                                stock_names[k] = v['name']
+            except Exception:
+                pass
+    if os.path.exists('data/today_close_signals.json'):
+        try:
+            with open('data/today_close_signals.json', 'r', encoding='utf-8') as f:
+                cs = json.load(f)
+            for slot in ('scan_1320', 'confirm_1332'):
+                for grp in ('non_limit_up', 'limit_up'):
+                    for item in cs.get(slot, {}).get(grp, []):
+                        tk_i, nm_i = item.get('ticker'), item.get('name')
+                        if tk_i and nm_i and tk_i not in stock_names:
+                            stock_names[tk_i] = nm_i
+        except Exception:
+            pass
+    # 內建台股核心權值股快取
+    top_stocks = {
+        '2330.TW': '台積電', '2317.TW': '鴻海', '2454.TW': '聯發科', '2308.TW': '台達電',
+        '2382.TW': '廣達', '2603.TW': '長榮', '2609.TW': '陽明', '2615.TW': '萬海',
+        '2618.TW': '長榮航', '2610.TW': '華航', '1477.TW': '聚陽', '1476.TW': '儒鴻',
+        '3008.TW': '大立光', '2412.TW': '中華電', '2881.TW': '富邦金', '2882.TW': '國泰金'
+    }
+    for k, v in top_stocks.items():
+        if k not in stock_names:
+            stock_names[k] = v
 
     # 1. 直接命中代號
     if query in stock_names:
@@ -917,6 +927,14 @@ def analyze_stock_full(query: str, target_date: Optional[str] = None) -> Dict[st
         return {'success': False, 'error': f"找不到股票 '{query}'"}
 
     df = get_stock_data(full_ticker)
+    if (df is None or len(df) < 60) and query.strip().isdigit() and full_ticker.endswith('.TW'):
+        alt_ticker = f"{query.strip()}.TWO"
+        alt_df = get_stock_data(alt_ticker)
+        if alt_df is not None and len(alt_df) >= 60:
+            full_ticker = alt_ticker
+            df = alt_df
+            if stock_name == query.strip():
+                stock_name = (fetch_stock_names() or {}).get(alt_ticker, alt_ticker)
     if target_date and df is not None and len(df) > 0:
         cutoff = pd.Timestamp(target_date)
         df = df[df.index <= cutoff]

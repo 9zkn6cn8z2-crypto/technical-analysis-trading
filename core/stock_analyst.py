@@ -793,6 +793,49 @@ def evaluate_s4_inside_bar(df: pd.DataFrame) -> Dict[str, Any]:
             pos_in_mother_pct = ((c_p - mother_low) / (mother_high - mother_low + 1e-9)) * 100.0
 
     sig = check_s4_signal(calculate_base_indicators(df))
+
+    if not has_mother or sig is not None:
+        # 若今日已向上突破母K（或已觸發正式買點），改以「昨日以前」區間回溯找出被突破的母K供繪圖標註
+        for i in range(len(sub) - 2):
+            row = sub.iloc[i]
+            m_high_i = float(row['High'])
+            m_low_i = float(row['Low'])
+            if m_low_i <= 0:
+                continue
+            rng = m_high_i - m_low_i
+            rng_pct = rng / m_low_i
+            if not (S4_CONFIG['MASTER_MIN_RANGE'] <= rng_pct <= S4_CONFIG['MASTER_MAX_RANGE']):
+                continue
+            subsequent = sub.iloc[i + 1:-1]
+            if len(subsequent) < S4_CONFIG['MIN_CONSOL_DAYS']:
+                continue
+            tol_h = m_high_i * tol_h_mult
+            tol_l = m_low_i * tol_l_mult
+            is_all_inside = True
+            yellow_card = False
+            for _, s_row in subsequent.iterrows():
+                s_h, s_l = float(s_row['High']), float(s_row['Low'])
+                if (s_h - m_high_i) / m_high_i > S4_CONFIG['WICK_OUT_PCT'] or (m_low_i - s_l) / m_low_i > S4_CONFIG['WICK_OUT_PCT']:
+                    is_all_inside = False
+                    break
+                c_bh = max(float(s_row['Open']), float(s_row['Close']))
+                c_bl = min(float(s_row['Open']), float(s_row['Close']))
+                if c_bh > tol_h or c_bl < tol_l:
+                    if not S4_CONFIG['ALLOW_YELLOW_CARD'] or yellow_card:
+                        is_all_inside = False
+                        break
+                    yellow_card = True
+                else:
+                    yellow_card = False
+            if is_all_inside and c_p > m_high_i and rng > best_mother_range:
+                best_mother_range = rng
+                best_mother_idx = i
+                has_mother = True
+                mother_high = m_high_i
+                mother_low = m_low_i
+                mother_date = sub.index[i].strftime('%m-%d')
+                compression_days = len(subsequent)
+                pos_in_mother_pct = ((c_p - mother_low) / (mother_high - mother_low + 1e-9)) * 100.0
     above_ma60 = (c_p >= float(df['MA60'].iloc[-1])) if ('MA60' in df.columns and pd.notna(df['MA60'].iloc[-1])) else True
     is_match = sig is not None
     # 統一觀察門檻：守住季線與母K低點、壓縮 2~MAX_CONSOL_DAYS 天，且收盤距母K頂部 <= 10% 或漲停有機會突破

@@ -690,7 +690,7 @@ def evaluate_s3_darvas_box(df: pd.DataFrame) -> Dict[str, Any]:
     if is_match:
         maturity_score = 100.0 + max(0.0, max_box_h - box_height_pct) * 2.0
     elif is_close and (is_at_top or (is_breakout and box_height_pct <= max_box_h)):
-        maturity_score = 65.0 + max(0.0, position_in_box_pct - 80.0) * 1.5
+        maturity_score = min(95.0, 65.0 + max(0.0, position_in_box_pct - 80.0) * 1.5)
     elif is_close:
         maturity_score = 50.0 + max(0.0, min(80.0, position_in_box_pct)) * 0.18
     elif has_valid_box and (not above_ma60) and near_ma60_limitup:
@@ -827,7 +827,7 @@ def evaluate_s4_inside_bar(df: pd.DataFrame) -> Dict[str, Any]:
     if is_match:
         maturity_score = 100.0 + compression_days * 3.0
     elif is_close:
-        maturity_score = 65.0 + max(0.0, pos_in_mother_pct - 50.0) + compression_days * 2.0
+        maturity_score = min(95.0, 65.0 + max(0.0, pos_in_mother_pct - 50.0) + compression_days * 2.0)
     elif has_mother and (not above_ma60) and near_ma60_limitup and above_mother_low and near_mother_top and within_consol_limit:
         maturity_score = 48.0 + compression_days * 1.0
     elif has_mother and above_ma60 and within_consol_limit:
@@ -901,8 +901,8 @@ def analyze_stock_full(query: str, target_date: Optional[str] = None) -> Dict[st
 
     all_strategies = [s1_res, s2_res, s3_res, s4_res]
 
-    # 4. 依照成熟度分數客觀排序四大策略，選出第一主角與次要共振
-    sorted_strategies = sorted(all_strategies, key=lambda s: s.get('maturity_score', 0.0), reverse=True)
+    # 4. 優先排序正式買點 (is_match=True)，再依成熟度分數客觀選出第一主角與次要共振
+    sorted_strategies = sorted(all_strategies, key=lambda s: (bool(s.get('is_match')), s.get('maturity_score', 0.0)), reverse=True)
     primary_pattern = sorted_strategies[0]
     secondary_pattern = sorted_strategies[1] if len(sorted_strategies) > 1 and sorted_strategies[1].get('maturity_score', 0.0) >= 40.0 else None
 

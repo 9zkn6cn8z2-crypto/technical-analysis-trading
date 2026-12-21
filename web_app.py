@@ -350,6 +350,46 @@ def pickle_isnan(val) -> bool:
         return True
 
 
+def _fetch_yfinance_quotes_fallback(tickers: list) -> dict:
+    """雲端（如 Render 海外節點遭證交所 MIS 阻擋）或 MIS 逾時時，改由 yfinance 批次抓取即時／當日價。"""
+    if not tickers:
+        return {}
+    import pandas as pd
+    import yfinance as yf
+    quotes = {}
+    try:
+        df = yf.download(tickers, period="5d", interval="1d", progress=False, threads=True, group_by="ticker")
+        if df is None or df.empty:
+            return {}
+        single = len(tickers) == 1
+        for tk in tickers:
+            try:
+                sub = df if single else df[tk]
+                sub = sub.dropna(subset=["Close"])
+                if sub.empty:
+                    continue
+                curr_p = float(sub["Close"].iloc[-1])
+                ref_p = float(sub["Close"].iloc[-2]) if len(sub) >= 2 else curr_p
+                open_p = float(sub["Open"].iloc[-1]) if "Open" in sub and pd.notna(sub["Open"].iloc[-1]) else curr_p
+                high_p = float(sub["High"].iloc[-1]) if "High" in sub and pd.notna(sub["High"].iloc[-1]) else curr_p
+                low_p = float(sub["Low"].iloc[-1]) if "Low" in sub and pd.notna(sub["Low"].iloc[-1]) else curr_p
+                quotes[tk] = {
+                    "ticker": tk,
+                    "price": curr_p,
+                    "open": open_p,
+                    "high": high_p,
+                    "low": low_p,
+                    "ref_price": ref_p,
+                    "has_bidask": False,
+                    "source": "yfinance",
+                }
+            except Exception:
+                continue
+    except Exception:
+        pass
+    return quotes
+
+
 @app.get("/api/live-quotes")
 def get_live_quotes(request: Request):
     _check_viewer_cooldown(request, "mis", 10.0)
@@ -363,7 +403,11 @@ def get_live_quotes(request: Request):
     tks = list(watchlist.keys())
     if config.MARKET_TICKER not in tks:
         tks.append(config.MARKET_TICKER)
-    quotes = fetch_twse_mis_quotes(tks)
+    quotes = {}
+    if not os.environ.get("RENDER"):
+        quotes = fetch_twse_mis_quotes(tks)
+    if not quotes:
+        quotes = _fetch_yfinance_quotes_fallback(tks)
     return {"quotes": quotes}
 
 

@@ -2110,11 +2110,47 @@
       panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
+    function getPrefillCandidates() {
+      const list = [];
+      const seen = new Set();
+      const cs = (STATE.overview && STATE.overview.close_signals) || {};
+      const slots = [
+        { key: 'confirm_1332', label: '13:32 收盤定案' },
+        { key: 'scan_1320', label: '13:20 尾盤注意' },
+      ];
+      for (const s of slots) {
+        const block = cs[s.key] || {};
+        for (const grp of ['non_limit_up', 'limit_up']) {
+          for (const item of (block[grp] || [])) {
+            if (!item || !item.ticker || seen.has(item.ticker)) continue;
+            seen.add(item.ticker);
+            list.push({
+              ...item,
+              prefill_price: item.price,
+              source_group: 'close',
+              source_label: s.label,
+            });
+          }
+        }
+      }
+      for (const x of (STATE.watchlist || [])) {
+        if (!x || !x.ticker || seen.has(x.ticker)) continue;
+        seen.add(x.ticker);
+        list.push({
+          ...x,
+          prefill_price: x.est_limit_up,
+          source_group: 'watchlist',
+          source_label: '08:30 觀察名單',
+        });
+      }
+      return list;
+    }
+
     function prefillSizingFromWatchlist() {
       const tk = document.getElementById('ps-wl-prefill').value;
-      const item = (STATE.watchlist || []).find(x => x.ticker === tk);
+      const item = getPrefillCandidates().find(x => x.ticker === tk);
       if (!item) return;
-      document.getElementById('ps-entry').value = item.est_limit_up;
+      document.getElementById('ps-entry').value = item.prefill_price;
       document.getElementById('ps-stop').value = item.stop_loss;
       calcPositionSizing();
     }
@@ -2154,11 +2190,11 @@
     function prefillBuyFromWatchlist() {
       const tk = document.getElementById('buy-wl-prefill').value;
       if (!tk) return;
-      const item = (STATE.watchlist || []).find(x => x.ticker === tk);
+      const item = getPrefillCandidates().find(x => x.ticker === tk);
       if (!item) return;
       document.getElementById('buy-tk').value = item.ticker;
       document.getElementById('buy-nm').value = item.name;
-      document.getElementById('buy-price').value = item.est_limit_up;
+      document.getElementById('buy-price').value = item.prefill_price;
       document.getElementById('buy-sl').value = item.stop_loss;
       if (item.strategies && item.strategies[0] && ['S1','S2','S3','S4'].includes(item.strategies[0])) {
         document.getElementById('buy-sid').value = item.strategies[0];
@@ -2202,9 +2238,20 @@
     async function loadPortfolio() {
       const pfSel = document.getElementById('buy-wl-prefill');
       const psSel = document.getElementById('ps-wl-prefill');
-      const opts = (STATE.watchlist || []).map(x => `<option value="${x.ticker}">${x.code} ${x.name}｜漲停 $${x.est_limit_up} (${x.strategies.join('+')})</option>`).join('');
-      if (pfSel) pfSel.innerHTML = '<option value="">✨ 從今日觀察名單快速帶入（選填）...</option>' + opts;
-      if (psSel) psSel.innerHTML = '<option value="">✨ 從今日觀察名單帶入價位...</option>' + opts;
+      const allCands = getPrefillCandidates();
+      const closeOpts = allCands
+        .filter(x => x.source_group === 'close')
+        .map(x => `<option value="${x.ticker}">${x.code} ${x.name}｜收盤 $${x.prefill_price} (${(x.strategies||[]).join('+')}) [${x.source_label}]</option>`)
+        .join('');
+      const wlOpts = allCands
+        .filter(x => x.source_group === 'watchlist')
+        .map(x => `<option value="${x.ticker}">${x.code} ${x.name}｜漲停 $${x.prefill_price} (${(x.strategies||[]).join('+')})</option>`)
+        .join('');
+      let optsHtml = '';
+      if (closeOpts) optsHtml += `<optgroup label="🎯 13:20 / 13:32 盤後可買候選">${closeOpts}</optgroup>`;
+      if (wlOpts) optsHtml += `<optgroup label="🌅 08:30 盤前觀察名單">${wlOpts}</optgroup>`;
+      if (pfSel) pfSel.innerHTML = '<option value="">✨ 從盤後候選 / 今日觀察名單快速帶入（選填）...</option>' + optsHtml;
+      if (psSel) psSel.innerHTML = '<option value="">✨ 從盤後候選 / 今日觀察名單帶入價位...</option>' + optsHtml;
       calcPositionSizing();
 
       const res = await fetch('/api/portfolio');

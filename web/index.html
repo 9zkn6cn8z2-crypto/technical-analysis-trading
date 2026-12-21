@@ -1137,21 +1137,20 @@
       document.getElementById('admin-log-viewer')?.classList.toggle('hidden', !isAdmin);
     }
 
-    async function initDashboard() {
-      const res = await fetch('/api/overview');
-      const data = await res.json();
-      STATE.overview = data;
-      STATE.watchlist = data.watchlist || [];
-      updateAuthUI(data.is_admin);
-
-      // Hero & KPIs
-      const m = data.market || {};
-      const rt = data.runtime || {};
-      const reg = m.regime || 'UNKNOWN';
+    function updateMarketStatusUI(c0, ma20, ma60, isLive = false) {
       const heroIcon = document.getElementById('hero-icon');
       const heroPill = document.getElementById('hero-pill');
       const heroTitle = document.getElementById('hero-title');
       const heroSub = document.getElementById('hero-subtitle');
+
+      let reg = 'UNKNOWN';
+      if (c0 > 0 && ma60 > 0 && c0 >= ma60) {
+        reg = 'BULL';
+      } else if (c0 > 0 && ma20 > 0 && c0 >= ma20) {
+        reg = 'REBOUND';
+      } else if (c0 > 0 && (ma20 > 0 || ma60 > 0)) {
+        reg = 'BEAR';
+      }
 
       if (reg === 'BULL') {
         heroIcon.src = '/assets/stickers/baby-chick.png';
@@ -1169,11 +1168,9 @@
         heroPill.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200';
         heroTitle.textContent = '大盤跌破月線與季線，買點預設靜音以保護資金';
       }
-      heroSub.textContent = `0050 收盤 $${(m.close||0).toFixed(2)}｜20MA $${(m.ma20||0).toFixed(2)}｜60MA $${(m.ma60||0).toFixed(2)}。盤中若站回均線將自動動態解鎖。`;
-      document.getElementById('hero-mode-pill').textContent = rt.trading_paused ? '🛑 已緊急停火' : `模式：${rt.order_mode || 'MANUAL'}`;
+      const priceLabel = isLive ? '即時' : '收盤';
+      heroSub.textContent = `0050 ${priceLabel} $${(c0||0).toFixed(2)}｜20MA $${(ma20||0).toFixed(2)}｜60MA $${(ma60||0).toFixed(2)}。盤中若站回均線將自動動態解鎖。`;
 
-      // 距離均線解鎖溫度計
-      const c0 = m.close || 0, ma20 = m.ma20 || 0, ma60 = m.ma60 || 0;
       if (c0 > 0 && ma20 > 0) {
         const gap20 = ((ma20 - c0) / c0) * 100;
         const pct20 = gap20 <= 0 ? 100 : Math.max(8, Math.min(95, 100 - gap20 * 5));
@@ -1187,9 +1184,23 @@
         document.getElementById('thermo-60-bar').style.width = `${pct60}%`;
       }
 
-      document.getElementById('kpi-0050').textContent = `$${(m.close||0).toFixed(2)}`;
-      const diff20 = (m.close||0) - (m.ma20||0);
-      document.getElementById('kpi-0050-sub').textContent = `距 20MA ${diff20 >= 0 ? '+' : ''}${diff20.toFixed(2)}`;
+      document.getElementById('kpi-0050').textContent = `$${(c0||0).toFixed(2)}`;
+      const diff20 = (c0||0) - (ma20||0);
+      document.getElementById('kpi-0050-sub').textContent = `${isLive ? '即時' : ''}距 20MA ${diff20 >= 0 ? '+' : ''}${diff20.toFixed(2)}`;
+    }
+
+    async function initDashboard() {
+      const res = await fetch('/api/overview');
+      const data = await res.json();
+      STATE.overview = data;
+      STATE.watchlist = data.watchlist || [];
+      updateAuthUI(data.is_admin);
+
+      // Hero & KPIs
+      const m = data.market || {};
+      const rt = data.runtime || {};
+      updateMarketStatusUI(m.close || 0, m.ma20 || 0, m.ma60 || 0, false);
+      document.getElementById('hero-mode-pill').textContent = rt.trading_paused ? '🛑 已緊急停火' : `模式：${rt.order_mode || 'MANUAL'}`;
       document.getElementById('kpi-mas').textContent = `$${(m.ma20||0).toFixed(2)} / $${(m.ma60||0).toFixed(2)}`;
       document.getElementById('kpi-wl').textContent = `${STATE.watchlist.length} 檔`;
       document.getElementById('kpi-wl-sub').textContent = `${data.watchlist_is_today ? '✅ 今日最新' : '📅 最近更新'} (${data.watchlist_mtime || '無'})`;
@@ -1278,6 +1289,8 @@
           const pct0 = ref0 > 0 ? ((p0 - ref0) / ref0 * 100) : null;
           b.textContent = `0050 即時：$${p0.toFixed(2)}${pct0 !== null ? ` (${pct0>=0?'+':''}${pct0.toFixed(2)}%)` : ''}`;
           b.classList.remove('hidden');
+          const m = (STATE.overview && STATE.overview.market) || {};
+          updateMarketStatusUI(p0, m.ma20 || 0, m.ma60 || 0, true);
         }
       }
       renderWatchlist();

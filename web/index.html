@@ -551,7 +551,7 @@
               <input id="buy-sl" type="number" step="0.1" placeholder="停損價" class="px-3 py-2 rounded-xl border border-slate-200 bg-white" />
               <input id="buy-note" type="text" placeholder="備註 (如 零股/滑價)" class="px-3 py-2 rounded-xl border border-slate-200 bg-white" />
             </div>
-            <button onclick="submitBuy()" class="w-full py-2.5 rounded-xl text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800">寫入 my_trades.json</button>
+            <button id="btn-submit-buy" onclick="submitBuy()" class="w-full py-2.5 rounded-xl text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 disabled:opacity-50">寫入 my_trades.json</button>
           </div>
 
           <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
@@ -2227,11 +2227,11 @@
       }
       tb.innerHTML = `<div class="overflow-x-auto"><table class="w-full text-left border-collapse">
         <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
-          <tr><th class="py-2 px-2">狀態</th><th class="py-2 px-2">標的</th><th class="py-2 px-2 text-right">股數</th><th class="py-2 px-2 text-right">買 / 賣價</th><th class="py-2 px-2 text-right">淨損益 (NT$)</th><th class="py-2 px-2">備註</th></tr>
+          <tr><th class="py-2 px-2">狀態</th><th class="py-2 px-2">標的</th><th class="py-2 px-2 text-right">股數</th><th class="py-2 px-2 text-right">買 / 賣價</th><th class="py-2 px-2 text-right">淨損益 (NT$)</th><th class="py-2 px-2">備註</th><th class="py-2 px-2 text-right">操作</th></tr>
         </thead>
         <tbody class="divide-y divide-slate-100">
-          ${active.map(r => `<tr><td class="py-2 px-2"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-semibold">持有中</span></td><td class="py-2 px-2 font-semibold">${r.ticker} ${r.name}</td><td class="py-2 px-2 text-right tabular-nums">${r.shares}</td><td class="py-2 px-2 text-right tabular-nums">$${r.buy_price} / —</td><td class="py-2 px-2 text-right">—</td><td class="py-2 px-2 text-slate-500">${r.note||''}</td></tr>`).join('')}
-          ${settled.map(r => `<tr><td class="py-2 px-2"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">已結算</span></td><td class="py-2 px-2 font-semibold">${r.ticker} ${r.name}</td><td class="py-2 px-2 text-right tabular-nums">${r.shares}</td><td class="py-2 px-2 text-right tabular-nums">$${r.buy_price} / $${r.exit_price}</td><td class="py-2 px-2 text-right font-bold tabular-nums ${(r.net_pnl_twd||0)>=0?'text-rose-600':'text-emerald-600'}">${(r.net_pnl_twd||0)>=0?'+':''}${(r.net_pnl_twd||0).toLocaleString()} (${r.net_ret_pct>=0?'+':''}${r.net_ret_pct}%)</td><td class="py-2 px-2 text-slate-500">${r.reason||''}</td></tr>`).join('')}
+          ${active.map(r => `<tr><td class="py-2 px-2"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-semibold">持有中</span></td><td class="py-2 px-2 font-semibold">${r.ticker} ${r.name}</td><td class="py-2 px-2 text-right tabular-nums">${r.shares}</td><td class="py-2 px-2 text-right tabular-nums">$${r.buy_price} / —</td><td class="py-2 px-2 text-right">—</td><td class="py-2 px-2 text-slate-500">${r.note||''}</td><td class="py-2 px-2 text-right"><button onclick="deleteMyTrade('${r.id}', '${escapeHtml(r.ticker + ' ' + r.name)}')" class="px-2 py-1 rounded bg-rose-50 text-rose-700 hover:bg-rose-100 font-medium">🗑️ 刪除</button></td></tr>`).join('')}
+          ${settled.map(r => `<tr><td class="py-2 px-2"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">已結算</span></td><td class="py-2 px-2 font-semibold">${r.ticker} ${r.name}</td><td class="py-2 px-2 text-right tabular-nums">${r.shares}</td><td class="py-2 px-2 text-right tabular-nums">$${r.buy_price} / $${r.exit_price}</td><td class="py-2 px-2 text-right font-bold tabular-nums ${(r.net_pnl_twd||0)>=0?'text-rose-600':'text-emerald-600'}">${(r.net_pnl_twd||0)>=0?'+':''}${(r.net_pnl_twd||0).toLocaleString()} (${r.net_ret_pct>=0?'+':''}${r.net_ret_pct}%)</td><td class="py-2 px-2 text-slate-500">${r.reason||''}</td><td class="py-2 px-2 text-right"><button onclick="deleteMyTrade('${r.id}', '${escapeHtml(r.ticker + ' ' + r.name)}')" class="px-2 py-1 rounded bg-rose-50 text-rose-700 hover:bg-rose-100 font-medium">🗑️ 刪除</button></td></tr>`).join('')}
         </tbody></table></div>`;
     }
 
@@ -2397,22 +2397,41 @@
     }
 
     async function submitBuy() {
-      const payload = {
-        ticker: document.getElementById('buy-tk').value,
-        name: document.getElementById('buy-nm').value,
-        buy_date: document.getElementById('buy-date').value,
-        strategy_id: document.getElementById('buy-sid').value,
-        buy_price: parseFloat(document.getElementById('buy-price').value || '0'),
-        shares: parseInt(document.getElementById('buy-shares').value || '1000', 10),
-        stop_loss: parseFloat(document.getElementById('buy-sl').value || '0'),
-        note: document.getElementById('buy-note').value || '',
-      };
-      const res = await fetch('/api/my-trades/buy', {
-        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
-      });
+      const btn = document.getElementById('btn-submit-buy');
+      if (btn && btn.disabled) return;
+      if (btn) btn.disabled = true;
+      try {
+        const payload = {
+          ticker: document.getElementById('buy-tk').value,
+          name: document.getElementById('buy-nm').value,
+          buy_date: document.getElementById('buy-date').value,
+          strategy_id: document.getElementById('buy-sid').value,
+          buy_price: parseFloat(document.getElementById('buy-price').value || '0'),
+          shares: parseInt(document.getElementById('buy-shares').value || '1000', 10),
+          stop_loss: parseFloat(document.getElementById('buy-sl').value || '0'),
+          note: document.getElementById('buy-note').value || '',
+        };
+        const res = await fetch('/api/my-trades/buy', {
+          method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
+        });
+        const d = await res.json();
+        alert(res.ok ? d.message : (d.detail || '登記失敗'));
+        if (res.ok) loadMyTrades();
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function deleteMyTrade(tradeId, label) {
+      if (!confirm(`確定要刪除「${label}」這筆成交紀錄嗎？`)) return;
+      const res = await fetch(`/api/my-trades/${encodeURIComponent(tradeId)}`, { method: 'DELETE' });
       const d = await res.json();
-      alert(res.ok ? d.message : (d.detail || '登記失敗'));
-      if (res.ok) loadMyTrades();
+      if (!res.ok) {
+        alert(d.detail || '刪除失敗');
+        return;
+      }
+      loadMyTrades();
+      renderPerformanceView();
     }
 
     async function submitSell() {

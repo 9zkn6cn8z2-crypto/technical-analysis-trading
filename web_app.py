@@ -903,6 +903,16 @@ def my_trades_sell(payload: MyTradeSellPayload):
     return {"ok": True, "message": f"已結算 {target['ticker']} {target['name']}：淨損益 NT$ {net_pnl:+,} ({net_ret_pct:+.2f}%)"}
 
 
+@app.delete("/api/my-trades/{trade_id}", dependencies=[Depends(require_admin)])
+def my_trades_delete(trade_id: str):
+    items = _load_my_trades()
+    new_items = [x for x in items if str(x.get("id", "")) != str(trade_id)]
+    if len(new_items) == len(items):
+        raise HTTPException(status_code=404, detail="找不到該筆紀錄")
+    _save_my_trades(new_items)
+    return {"ok": True, "message": "已刪除該筆成交紀錄"}
+
+
 def _file_meta(path: str) -> dict:
     if not os.path.exists(path):
         return {"exists": False, "mtime": None, "size_kb": 0.0, "name": os.path.basename(path)}

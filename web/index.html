@@ -2046,7 +2046,9 @@
         return;
       }
       box.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">${items.map(r => {
-        const curP = r.curr_price || r.buy_price;
+        const qLive = (!r.demo && STATE.quotes && STATE.quotes[r.ticker]) ? STATE.quotes[r.ticker] : null;
+        const liveP = qLive ? (qLive.price > 0 ? qLive.price : (qLive.best_ask > 0 ? qLive.best_ask : (qLive.open > 0 ? qLive.open : 0))) : 0;
+        const curP = liveP > 0 ? liveP : (r.curr_price || r.buy_price);
         const tpTarget = r.buy_price * 1.10;
         const span = Math.max(0.01, tpTarget - r.init_stop);
         const pctPos = Math.max(0, Math.min(100, ((curP - r.init_stop) / span) * 100));
@@ -2060,7 +2062,10 @@
                 <span class="ml-1.5 px-2 py-0.5 rounded bg-white border border-slate-200 text-[11px] font-semibold">${r.strategy}</span>
                 ${r.demo ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">DEMO</span>' : ''}
               </div>
-              <span class="font-bold text-sm tabular-nums ${pnlPct>=0?'text-rose-600':'text-emerald-600'}">${pnlPct>=0?'+':''}${pnlPct.toFixed(1)}%</span>
+              <div class="text-right tabular-nums">
+                <span class="text-xs text-slate-500 mr-1.5">現價 $${curP.toFixed(2)}</span>
+                <span class="font-bold text-sm ${pnlPct>=0?'text-rose-600':'text-emerald-600'}">${pnlPct>=0?'+':''}${pnlPct.toFixed(2)}%</span>
+              </div>
             </div>
             <div class="flex items-center justify-between text-xs text-slate-500 tabular-nums">
               <span>買進 ${r.buy_date}｜成本 $${r.buy_price.toFixed(2)}｜持有 ${r.days||0} 天</span>

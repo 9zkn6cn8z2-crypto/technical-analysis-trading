@@ -625,6 +625,18 @@ def get_portfolio():
         if item["bm_ret"] is not None:
             cum_bm = round(cum_bm + item["bm_ret"], 2)
         item["cum_bm_ret"] = cum_bm
+    active_tks = list({a["ticker"] for a in active if a.get("ticker")})
+    if active_tks:
+        quotes = {}
+        if not os.environ.get("RENDER"):
+            quotes = fetch_twse_mis_quotes(active_tks)
+        if not quotes:
+            quotes = _fetch_yfinance_quotes_fallback(active_tks)
+        for a in active:
+            q = quotes.get(a["ticker"], {})
+            cp = float(q.get("price") or 0) or float(q.get("best_ask") or 0) or float(q.get("open") or 0)
+            if cp > 0:
+                a["curr_price"] = round(cp, 2)
     return {"active": active, "settled": settled}
 
 

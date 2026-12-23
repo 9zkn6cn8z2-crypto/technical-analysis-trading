@@ -527,7 +527,13 @@
             <h3 class="text-base font-bold text-slate-900">👑 Admin 專用：我的實際成交帳本（my_trades.json）</h3>
             <p class="text-xs text-slate-500">獨立記錄您個人真實成交的部位，<b>絕不會改動或汙染系統官方自動帳本 picks_history.json</b></p>
           </div>
-          <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">獨立帳本隔離保護中</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="my-trades-sync-badge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">獨立帳本隔離保護中</span>
+            <button onclick="exportMyTrades()" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">💾 匯出備份</button>
+            <label class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">
+              📂 匯入還原<input type="file" accept=".json" onchange="importMyTrades(event)" class="hidden" />
+            </label>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -2201,6 +2207,8 @@
       }
     }
 
+    let MY_TRADES_RAW = [];
+
     async function loadMyTrades() {
       if (!STATE.is_admin) return;
       const res = await fetch('/api/my-trades');
@@ -2210,6 +2218,17 @@
       renderPerformanceView();
       const active = data.active || [];
       const settled = data.settled || [];
+      MY_TRADES_RAW = data.raw || [];
+      const syncBadge = document.getElementById('my-trades-sync-badge');
+      if (syncBadge) {
+        if (data.cloud_sync) {
+          syncBadge.textContent = '☁️ Secret Gist 雲端持久化已啟用';
+          syncBadge.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        } else {
+          syncBadge.textContent = '⚠️ 暫存磁碟（建議設定 Gist 或匯出備份）';
+          syncBadge.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200';
+        }
+      }
       const sellSel = document.getElementById('sell-target');
       if (sellSel) {
         sellSel.innerHTML = active.length
@@ -2432,6 +2451,36 @@
       }
       loadMyTrades();
       renderPerformanceView();
+    }
+
+    function exportMyTrades() {
+      const blob = new Blob([JSON.stringify(MY_TRADES_RAW || [], null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `my_trades_backup_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function importMyTrades(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const items = JSON.parse(text);
+        if (!Array.isArray(items)) { alert('JSON 格式錯誤：須為陣列'); return; }
+        const res = await fetch('/api/my-trades/import', {
+          method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ items })
+        });
+        const d = await res.json();
+        alert(res.ok ? d.message : (d.detail || '匯入失敗'));
+        if (res.ok) { loadMyTrades(); renderPerformanceView(); }
+      } catch (e) {
+        alert('讀取 JSON 失敗：' + e.message);
+      } finally {
+        ev.target.value = '';
+      }
     }
 
     async function submitSell() {

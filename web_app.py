@@ -821,8 +821,62 @@ class MyTradeSellPayload(BaseModel):
     reason: str = "實際賣出結算"
 
 
+def _gist_enabled() -> bool:
+    return bool(os.getenv("GITHUB_GIST_TOKEN", "").strip() and os.getenv("MY_TRADES_GIST_ID", "").strip())
+
+
+def _load_my_trades_from_gist() -> list | None:
+    if not _gist_enabled():
+        return None
+    import requests
+    token = os.getenv("GITHUB_GIST_TOKEN", "").strip()
+    gist_id = os.getenv("MY_TRADES_GIST_ID", "").strip()
+    try:
+        res = requests.get(
+            f"https://api.github.com/gists/{gist_id}",
+            headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"},
+            timeout=6,
+        )
+        if res.status_code == 200:
+            files = res.json().get("files", {})
+            fobj = files.get("my_trades.json")
+            if fobj and isinstance(fobj.get("content"), str):
+                data = json.loads(fobj["content"])
+                if isinstance(data, list):
+                    return data
+    except Exception:
+        pass
+    return None
+
+
+def _save_my_trades_to_gist(items: list):
+    if not _gist_enabled():
+        return
+    import requests
+    token = os.getenv("GITHUB_GIST_TOKEN", "").strip()
+    gist_id = os.getenv("MY_TRADES_GIST_ID", "").strip()
+    try:
+        requests.patch(
+            f"https://api.github.com/gists/{gist_id}",
+            headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"},
+            json={"files": {"my_trades.json": {"content": json.dumps(items, ensure_ascii=False, indent=2)}}},
+            timeout=6,
+        )
+    except Exception:
+        pass
+
+
 def _load_my_trades() -> list:
     if not os.path.exists(config.MY_TRADES_FILE):
+        gist_items = _load_my_trades_from_gist()
+        if gist_items is not None:
+            try:
+                os.makedirs(os.path.dirname(config.MY_TRADES_FILE), exist_ok=True)
+                with open(config.MY_TRADES_FILE, "w", encoding="utf-8") as f:
+                    json.dump(gist_items, f, ensure_ascii=False, indent=2)
+            except Exception:
+                pass
+            return gist_items
         return []
     try:
         with open(config.MY_TRADES_FILE, "r", encoding="utf-8") as f:
@@ -833,10 +887,12 @@ def _load_my_trades() -> list:
 
 
 def _save_my_trades(items: list):
+    os.makedirs(os.path.dirname(config.MY_TRADES_FILE), exist_ok=True)
     tmp = config.MY_TRADES_FILE + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(items, f, ensure_ascii=False, indent=2)
     os.replace(tmp, config.MY_TRADES_FILE)
+    _save_my_trades_to_gist(items)
 
 
 @app.get("/api/my-trades", dependencies=[Depends(require_admin)])
@@ -849,7 +905,7 @@ def get_my_trades():
         if x.get("status") == "CLOSED":
             bm = _calc_bm_ret(close_map, x.get("buy_date", ""), x.get("exit_date", ""))
             settled.append({**x, "bm_ret": bm})
-    return {"active": active, "settled": list(reversed(settled))}
+    return {"active": active, "settled": list(reversed(settled)), "cloud_sync": _gist_enabled(), "raw": items}
 
 
 @app.post("/api/my-trades/buy", dependencies=[Depends(require_admin)])
@@ -911,6 +967,15 @@ def my_trades_delete(trade_id: str):
         raise HTTPException(status_code=404, detail="找不到該筆紀錄")
     _save_my_trades(new_items)
     return {"ok": True, "message": "已刪除該筆成交紀錄"}
+
+
+@app.post("/api/my-trades/import", dependencies=[Depends(require_admin)])
+def my_trades_import(payload: dict):
+    items = payload.get("items")
+    if not isinstance(items, list):
+        raise HTTPException(status_code=400, detail="格式錯誤：items 必須為陣列")
+    _save_my_trades(items)
+    return {"ok": True, "message": f"已還原 {len(items)} 筆實際成交紀錄"}
 
 
 def _file_meta(path: str) -> dict:

@@ -12,3 +12,7 @@ services:
         sync: false
       - key: GEMINI_API_KEY
         sync: false
+      - key: GITHUB_GIST_TOKEN
+        sync: false
+      - key: MY_TRADES_GIST_ID
+        sync: false

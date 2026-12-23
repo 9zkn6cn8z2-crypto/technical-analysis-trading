@@ -361,10 +361,11 @@ def _fetch_yfinance_quotes_fallback(tickers: list) -> dict:
         df = yf.download(tickers, period="5d", interval="1d", progress=False, threads=True, group_by="ticker")
         if df is None or df.empty:
             return {}
-        single = len(tickers) == 1
+        is_multi = isinstance(df.columns, pd.MultiIndex)
+        lvl0 = set(df.columns.get_level_values(0)) if is_multi else set()
         for tk in tickers:
             try:
-                sub = df if single else df[tk]
+                sub = df[tk] if (is_multi and tk in lvl0) else df
                 sub = sub.dropna(subset=["Close"])
                 if sub.empty:
                     continue

@@ -1,13 +1,8 @@
 {
-  "date": "2026-12-23",
+  "date": "2026-12-24",
   "regime": "BEAR",
   "scan_1320": {
     "updated_at": "13:20:02",
-    "non_limit_up": [],
-    "limit_up": []
-  },
-  "confirm_1332": {
-    "updated_at": "13:32:01",
     "non_limit_up": [],
     "limit_up": []
   }

@@ -2,266 +2,207 @@
     "2618.TW": {
         "ticker": "2618.TW",
         "name": "長榮航",
-        "base_date": "2026-12-29",
-        "today_close": 46.0,
-        "est_limit_up": 50.6,
+        "base_date": "2026-12-30",
+        "today_close": 47.5,
+        "est_limit_up": 52.2,
         "resonance_tag": "⭐【三重共振 S2+S3+S4】",
         "rank_weight": 2,
-        "stop_loss": 48.07,
+        "stop_loss": 49.59,
         "strategies": [
             {
                 "id": "S2",
                 "name": "S2_絕對淨空",
                 "label": "S2創高",
-                "stop_loss": 48.07,
+                "stop_loss": 49.59,
                 "reason": "半年頸線($49.95)沉澱完畢，攻上漲停即完成突破大底"
             },
             {
                 "id": "S3",
                 "name": "S3_達瓦斯箱體",
                 "label": "S3達瓦斯箱體",
-                "stop_loss": 48.07,
-                "reason": "達瓦斯箱體沉澱 20 天(頂部$49.50)，今日攻上漲停($50.6)即刻突破"
+                "stop_loss": 49.59,
+                "reason": "達瓦斯箱體沉澱 21 天(頂部$49.50)，今日攻上漲停($52.2)即刻突破"
             },
             {
                 "id": "S4",
                 "name": "S4_母子壓縮",
-                "label": "S4母子線(5d)",
-                "stop_loss": 48.07,
-                "reason": "母K壓縮沉澱 5 天，今日攻上漲停($50.6)即刻突破母K高點($48.95)"
+                "label": "S4母子線(6d)",
+                "stop_loss": 49.59,
+                "reason": "母K壓縮沉澱 6 天，今日攻上漲停($52.2)即刻突破母K高點($48.95)"
             }
         ]
     },
-    "8415.TWO": {
-        "ticker": "8415.TWO",
-        "name": "大國鋼",
-        "base_date": "2026-12-29",
-        "today_close": 51.0,
-        "est_limit_up": 56.1,
-        "resonance_tag": "⭐【三重共振 S1+S2+S4】",
-        "rank_weight": 2,
-        "stop_loss": 53.3,
-        "strategies": [
-            {
-                "id": "S1",
-                "name": "S1_拉回淨空",
-                "label": "S1拉回",
-                "stop_loss": 53.3,
-                "reason": "N字拉回守穩(低點$49.40)，今日攻上漲停($56.1)即刻發動反彈點火"
-            },
-            {
-                "id": "S2",
-                "name": "S2_絕對淨空",
-                "label": "S2創高",
-                "stop_loss": 53.3,
-                "reason": "半年頸線($54.90)沉澱完畢，攻上漲停即完成突破大底"
-            },
-            {
-                "id": "S4",
-                "name": "S4_母子壓縮",
-                "label": "S4母子線(7d)",
-                "stop_loss": 53.3,
-                "reason": "母K壓縮沉澱 7 天，今日攻上漲停($56.1)即刻突破母K高點($54.90)"
-            }
-        ]
-    },
-    "1477.TW": {
-        "ticker": "1477.TW",
-        "name": "聚陽",
-        "base_date": "2026-12-29",
-        "today_close": 283.0,
-        "est_limit_up": 311.0,
+    "3685.TWO": {
+        "ticker": "3685.TWO",
+        "name": "3685.TWO",
+        "base_date": "2026-12-30",
+        "today_close": 37.95,
+        "est_limit_up": 41.7,
         "resonance_tag": "🔥【雙重共振 S1拉回+S2創高】",
         "rank_weight": 3,
-        "stop_loss": 295.45,
+        "stop_loss": 39.62,
         "strategies": [
             {
                 "id": "S1",
                 "name": "S1_拉回淨空",
                 "label": "S1拉回",
-                "stop_loss": 295.45,
-                "reason": "N字拉回守穩(低點$277.00)，今日攻上漲停($311.0)即刻發動反彈點火"
+                "stop_loss": 39.62,
+                "reason": "N字拉回守穩(低點$36.00)，今日攻上漲停($41.7)即刻發動反彈點火"
             },
             {
                 "id": "S2",
                 "name": "S2_絕對淨空",
                 "label": "S2創高",
-                "stop_loss": 295.45,
-                "reason": "半年頸線($300.00)沉澱完畢，攻上漲停即完成突破大底"
+                "stop_loss": 39.62,
+                "reason": "半年頸線($39.95)沉澱完畢，攻上漲停即完成突破大底"
             }
         ]
     },
-    "2006.TW": {
-        "ticker": "2006.TW",
-        "name": "東和鋼鐵",
-        "base_date": "2026-12-29",
-        "today_close": 89.0,
-        "est_limit_up": 97.9,
-        "resonance_tag": "🔥【雙重共振 S1拉回+S2創高】",
-        "rank_weight": 3,
-        "stop_loss": 93.0,
-        "strategies": [
-            {
-                "id": "S1",
-                "name": "S1_拉回淨空",
-                "label": "S1拉回",
-                "stop_loss": 93.0,
-                "reason": "N字拉回守穩(低點$88.20)，今日攻上漲停($97.9)即刻發動反彈點火"
-            },
-            {
-                "id": "S2",
-                "name": "S2_絕對淨空",
-                "label": "S2創高",
-                "stop_loss": 93.0,
-                "reason": "半年頸線($92.20)沉澱完畢，攻上漲停即完成突破大底"
-            }
-        ]
-    },
-    "9939.TW": {
-        "ticker": "9939.TW",
-        "name": "宏全",
-        "base_date": "2026-12-29",
-        "today_close": 134.0,
-        "est_limit_up": 147.0,
-        "resonance_tag": "🔥【雙重共振 S1拉回+S2創高】",
-        "rank_weight": 3,
-        "stop_loss": 139.65,
-        "strategies": [
-            {
-                "id": "S1",
-                "name": "S1_拉回淨空",
-                "label": "S1拉回",
-                "stop_loss": 139.65,
-                "reason": "N字拉回守穩(低點$132.00)，今日攻上漲停($147.0)即刻發動反彈點火"
-            },
-            {
-                "id": "S2",
-                "name": "S2_絕對淨空",
-                "label": "S2創高",
-                "stop_loss": 139.65,
-                "reason": "半年頸線($139.00)沉澱完畢，攻上漲停即完成突破大底"
-            }
-        ]
-    },
-    "2480.TW": {
-        "ticker": "2480.TW",
-        "name": "敦陽科",
-        "base_date": "2026-12-29",
-        "today_close": 211.5,
-        "est_limit_up": 232.5,
+    "2049.TW": {
+        "ticker": "2049.TW",
+        "name": "上銀",
+        "base_date": "2026-12-30",
+        "today_close": 386.0,
+        "est_limit_up": 424.5,
         "resonance_tag": "🌟【雙重共振 S2創高+S4母子】",
         "rank_weight": 4,
-        "stop_loss": 220.88,
+        "stop_loss": 403.27,
         "strategies": [
             {
                 "id": "S2",
                 "name": "S2_絕對淨空",
                 "label": "S2創高",
-                "stop_loss": 220.88,
-                "reason": "半年頸線($213.00)沉澱完畢，攻上漲停即完成突破大底"
+                "stop_loss": 403.27,
+                "reason": "半年頸線($420.00)沉澱完畢，攻上漲停即完成突破大底"
             },
             {
                 "id": "S4",
                 "name": "S4_母子壓縮",
-                "label": "S4母子線(5d)",
-                "stop_loss": 220.88,
-                "reason": "母K壓縮沉澱 5 天，今日攻上漲停($232.5)即刻突破母K高點($211.00)"
+                "label": "S4母子線(4d)",
+                "stop_loss": 403.27,
+                "reason": "母K壓縮沉澱 4 天，今日攻上漲停($424.5)即刻突破母K高點($412.00)"
             }
         ]
     },
     "3227.TWO": {
         "ticker": "3227.TWO",
-        "name": "原相",
-        "base_date": "2026-12-29",
-        "today_close": 202.5,
-        "est_limit_up": 222.5,
+        "name": "3227.TWO",
+        "base_date": "2026-12-30",
+        "today_close": 203.5,
+        "est_limit_up": 223.5,
         "resonance_tag": "🌟【雙重共振 S2創高+S4母子】",
         "rank_weight": 4,
-        "stop_loss": 211.38,
+        "stop_loss": 212.32,
         "strategies": [
             {
                 "id": "S2",
                 "name": "S2_絕對淨空",
                 "label": "S2創高",
-                "stop_loss": 211.38,
+                "stop_loss": 212.32,
                 "reason": "半年頸線($214.50)沉澱完畢，攻上漲停即完成突破大底"
             },
             {
                 "id": "S4",
                 "name": "S4_母子壓縮",
-                "label": "S4母子線(5d)",
-                "stop_loss": 211.38,
-                "reason": "母K壓縮沉澱 5 天，今日攻上漲停($222.5)即刻突破母K高點($209.00)"
+                "label": "S4母子線(6d)",
+                "stop_loss": 212.32,
+                "reason": "母K壓縮沉澱 6 天，今日攻上漲停($223.5)即刻突破母K高點($209.00)"
+            }
+        ]
+    },
+    "6446.TW": {
+        "ticker": "6446.TW",
+        "name": "藥華藥",
+        "base_date": "2026-12-30",
+        "today_close": 1425.0,
+        "est_limit_up": 1565.0,
+        "resonance_tag": "🌟【雙重共振 S2創高+S4母子】",
+        "rank_weight": 4,
+        "stop_loss": 1486.75,
+        "strategies": [
+            {
+                "id": "S2",
+                "name": "S2_絕對淨空",
+                "label": "S2創高",
+                "stop_loss": 1486.75,
+                "reason": "半年頸線($1475.00)沉澱完畢，攻上漲停即完成突破大底"
+            },
+            {
+                "id": "S4",
+                "name": "S4_母子壓縮",
+                "label": "S4母子線(4d)",
+                "stop_loss": 1486.75,
+                "reason": "母K壓縮沉澱 4 天，今日攻上漲停($1565.0)即刻突破母K高點($1455.00)"
+            }
+        ]
+    },
+    "1590.TW": {
+        "ticker": "1590.TW",
+        "name": "亞德客-KY",
+        "base_date": "2026-12-30",
+        "today_close": 1020.0,
+        "est_limit_up": 1120.0,
+        "resonance_tag": "✨【雙重共振 S1+S4】",
+        "rank_weight": 5,
+        "stop_loss": 1064.0,
+        "strategies": [
+            {
+                "id": "S1",
+                "name": "S1_拉回淨空",
+                "label": "S1拉回",
+                "stop_loss": 1064.0,
+                "reason": "N字拉回守穩(低點$988.00)，今日攻上漲停($1120.0)即刻發動反彈點火"
+            },
+            {
+                "id": "S4",
+                "name": "S4_母子壓縮",
+                "label": "S4母子線(6d)",
+                "stop_loss": 1064.0,
+                "reason": "母K壓縮沉澱 6 天，今日攻上漲停($1120.0)即刻突破母K高點($1060.00)"
             }
         ]
     },
     "2603.TW": {
         "ticker": "2603.TW",
         "name": "長榮",
-        "base_date": "2026-12-29",
-        "today_close": 261.0,
-        "est_limit_up": 287.0,
+        "base_date": "2026-12-30",
+        "today_close": 269.5,
+        "est_limit_up": 296.0,
         "resonance_tag": "✨【雙重共振 S2+S3】",
         "rank_weight": 5,
-        "stop_loss": 272.65,
+        "stop_loss": 281.2,
         "strategies": [
             {
                 "id": "S2",
                 "name": "S2_絕對淨空",
                 "label": "S2創高",
-                "stop_loss": 272.65,
+                "stop_loss": 281.2,
                 "reason": "半年頸線($271.00)沉澱完畢，攻上漲停即完成突破大底"
             },
             {
                 "id": "S3",
                 "name": "S3_達瓦斯箱體",
                 "label": "S3達瓦斯箱體",
-                "stop_loss": 272.65,
-                "reason": "達瓦斯箱體沉澱 17 天(頂部$271.00)，今日攻上漲停($287.0)即刻突破"
-            }
-        ]
-    },
-    "3305.TW": {
-        "ticker": "3305.TW",
-        "name": "昇貿",
-        "base_date": "2026-12-29",
-        "today_close": 109.5,
-        "est_limit_up": 120.0,
-        "resonance_tag": "✨【雙重共振 S3+S4】",
-        "rank_weight": 5,
-        "stop_loss": 114.0,
-        "strategies": [
-            {
-                "id": "S3",
-                "name": "S3_達瓦斯箱體",
-                "label": "S3達瓦斯箱體",
-                "stop_loss": 114.0,
-                "reason": "達瓦斯箱體沉澱 20 天(頂部$113.00)，今日攻上漲停($120.0)即刻突破"
-            },
-            {
-                "id": "S4",
-                "name": "S4_母子壓縮",
-                "label": "S4母子線(4d)",
-                "stop_loss": 114.0,
-                "reason": "母K壓縮沉澱 4 天，今日攻上漲停($120.0)即刻突破母K高點($114.00)"
+                "stop_loss": 281.2,
+                "reason": "達瓦斯箱體沉澱 18 天(頂部$271.00)，今日攻上漲停($296.0)即刻突破"
             }
         ]
     },
     "1229.TW": {
         "ticker": "1229.TW",
         "name": "聯華",
-        "base_date": "2026-12-29",
-        "today_close": 43.0,
-        "est_limit_up": 47.3,
+        "base_date": "2026-12-30",
+        "today_close": 43.5,
+        "est_limit_up": 47.85,
         "resonance_tag": "🚀【S2 絕對淨空創高】",
         "rank_weight": 10,
-        "stop_loss": 44.93,
+        "stop_loss": 45.46,
         "strategies": [
             {
                 "id": "S2",
                 "name": "S2_絕對淨空",
                 "label": "S2創高",
-                "stop_loss": 44.93,
+                "stop_loss": 45.46,
                 "reason": "半年頸線($42.45)沉澱完畢，攻上漲停即完成突破大底"
             }
         ]
@@ -269,197 +210,311 @@
     "1319.TW": {
         "ticker": "1319.TW",
         "name": "東陽",
-        "base_date": "2026-12-29",
-        "today_close": 75.1,
-        "est_limit_up": 82.6,
+        "base_date": "2026-12-30",
+        "today_close": 75.7,
+        "est_limit_up": 83.2,
         "resonance_tag": "📦【S4 母子線壓縮】",
         "rank_weight": 10,
-        "stop_loss": 78.47,
-        "strategies": [
-            {
-                "id": "S4",
-                "name": "S4_母子壓縮",
-                "label": "S4母子線(4d)",
-                "stop_loss": 78.47,
-                "reason": "母K壓縮沉澱 4 天，今日攻上漲停($82.6)即刻突破母K高點($81.00)"
-            }
-        ]
-    },
-    "1590.TW": {
-        "ticker": "1590.TW",
-        "name": "亞德客-KY",
-        "base_date": "2026-12-29",
-        "today_close": 1030.0,
-        "est_limit_up": 1130.0,
-        "resonance_tag": "📦【S4 母子線壓縮】",
-        "rank_weight": 10,
-        "stop_loss": 1073.5,
+        "stop_loss": 79.04,
         "strategies": [
             {
                 "id": "S4",
                 "name": "S4_母子壓縮",
                 "label": "S4母子線(5d)",
-                "stop_loss": 1073.5,
-                "reason": "母K壓縮沉澱 5 天，今日攻上漲停($1130.0)即刻突破母K高點($1060.00)"
+                "stop_loss": 79.04,
+                "reason": "母K壓縮沉澱 5 天，今日攻上漲停($83.2)即刻突破母K高點($81.00)"
             }
         ]
     },
     "1597.TW": {
         "ticker": "1597.TW",
         "name": "直得",
-        "base_date": "2026-12-29",
-        "today_close": 134.0,
-        "est_limit_up": 147.0,
+        "base_date": "2026-12-30",
+        "today_close": 129.0,
+        "est_limit_up": 141.5,
         "resonance_tag": "📦【S4 母子線壓縮】",
         "rank_weight": 10,
-        "stop_loss": 139.65,
+        "stop_loss": 134.42,
         "strategies": [
             {
                 "id": "S4",
                 "name": "S4_母子壓縮",
-                "label": "S4母子線(4d)",
-                "stop_loss": 139.65,
-                "reason": "母K壓縮沉澱 4 天，今日攻上漲停($147.0)即刻突破母K高點($137.50)"
+                "label": "S4母子線(5d)",
+                "stop_loss": 134.42,
+                "reason": "母K壓縮沉澱 5 天，今日攻上漲停($141.5)即刻突破母K高點($137.50)"
             }
         ]
     },
-    "2049.TW": {
-        "ticker": "2049.TW",
-        "name": "上銀",
-        "base_date": "2026-12-29",
-        "today_close": 398.0,
-        "est_limit_up": 437.5,
+    "2006.TW": {
+        "ticker": "2006.TW",
+        "name": "東和鋼鐵",
+        "base_date": "2026-12-30",
+        "today_close": 91.3,
+        "est_limit_up": 100.0,
+        "resonance_tag": "🚀【S2 絕對淨空創高】",
+        "rank_weight": 10,
+        "stop_loss": 95.0,
+        "strategies": [
+            {
+                "id": "S2",
+                "name": "S2_絕對淨空",
+                "label": "S2創高",
+                "stop_loss": 95.0,
+                "reason": "半年頸線($92.20)沉澱完畢，攻上漲停即完成突破大底"
+            }
+        ]
+    },
+    "2207.TW": {
+        "ticker": "2207.TW",
+        "name": "和泰車",
+        "base_date": "2026-12-30",
+        "today_close": 570.0,
+        "est_limit_up": 627.0,
+        "resonance_tag": "🚀【S2 絕對淨空創高】",
+        "rank_weight": 10,
+        "stop_loss": 595.65,
+        "strategies": [
+            {
+                "id": "S2",
+                "name": "S2_絕對淨空",
+                "label": "S2創高",
+                "stop_loss": 595.65,
+                "reason": "半年頸線($575.00)沉澱完畢，攻上漲停即完成突破大底"
+            }
+        ]
+    },
+    "2323.TW": {
+        "ticker": "2323.TW",
+        "name": "中環",
+        "base_date": "2026-12-30",
+        "today_close": 10.6,
+        "est_limit_up": 11.65,
         "resonance_tag": "📦【S4 母子線壓縮】",
         "rank_weight": 10,
-        "stop_loss": 415.62,
+        "stop_loss": 11.07,
         "strategies": [
             {
                 "id": "S4",
                 "name": "S4_母子壓縮",
                 "label": "S4母子線(4d)",
-                "stop_loss": 415.62,
-                "reason": "母K壓縮沉澱 4 天，今日攻上漲停($437.5)即刻突破母K高點($420.00)"
+                "stop_loss": 11.07,
+                "reason": "母K壓縮沉澱 4 天，今日攻上漲停($11.65)即刻突破母K高點($11.35)"
             }
         ]
     },
     "2328.TW": {
         "ticker": "2328.TW",
         "name": "廣宇",
-        "base_date": "2026-12-29",
-        "today_close": 44.4,
-        "est_limit_up": 48.8,
+        "base_date": "2026-12-30",
+        "today_close": 44.15,
+        "est_limit_up": 48.55,
         "resonance_tag": "📦【S4 母子線壓縮】",
         "rank_weight": 10,
-        "stop_loss": 46.36,
+        "stop_loss": 46.12,
         "strategies": [
             {
                 "id": "S4",
                 "name": "S4_母子壓縮",
-                "label": "S4母子線(4d)",
-                "stop_loss": 46.36,
-                "reason": "母K壓縮沉澱 4 天，今日攻上漲停($48.8)即刻突破母K高點($46.80)"
-            }
-        ]
-    },
-    "2352.TW": {
-        "ticker": "2352.TW",
-        "name": "佳世達",
-        "base_date": "2026-12-29",
-        "today_close": 27.5,
-        "est_limit_up": 30.25,
-        "resonance_tag": "🎯【S1 拉回淨空】",
-        "rank_weight": 10,
-        "stop_loss": 28.74,
-        "strategies": [
-            {
-                "id": "S1",
-                "name": "S1_拉回淨空",
-                "label": "S1拉回",
-                "stop_loss": 28.74,
-                "reason": "N字拉回守穩(低點$26.55)，今日攻上漲停($30.25)即刻發動反彈點火"
+                "label": "S4母子線(5d)",
+                "stop_loss": 46.12,
+                "reason": "母K壓縮沉澱 5 天，今日攻上漲停($48.55)即刻突破母K高點($46.80)"
             }
         ]
     },
     "2374.TW": {
         "ticker": "2374.TW",
         "name": "佳能",
-        "base_date": "2026-12-29",
-        "today_close": 64.3,
-        "est_limit_up": 70.7,
+        "base_date": "2026-12-30",
+        "today_close": 63.1,
+        "est_limit_up": 69.4,
         "resonance_tag": "📦【S4 母子線壓縮】",
         "rank_weight": 10,
-        "stop_loss": 67.17,
+        "stop_loss": 65.93,
         "strategies": [
             {
                 "id": "S4",
                 "name": "S4_母子壓縮",
-                "label": "S4母子線(6d)",
-                "stop_loss": 67.17,
-                "reason": "母K壓縮沉澱 6 天，今日攻上漲停($70.7)即刻突破母K高點($63.80)"
+                "label": "S4母子線(7d)",
+                "stop_loss": 65.93,
+                "reason": "母K壓縮沉澱 7 天，今日攻上漲停($69.4)即刻突破母K高點($63.80)"
             }
         ]
     },
-    "2412.TW": {
-        "ticker": "2412.TW",
-        "name": "中華電",
-        "base_date": "2026-12-29",
-        "today_close": 172.0,
-        "est_limit_up": 189.0,
+    "2382.TW": {
+        "ticker": "2382.TW",
+        "name": "廣達",
+        "base_date": "2026-12-30",
+        "today_close": 289.0,
+        "est_limit_up": 317.5,
+        "resonance_tag": "🎯【S1 拉回淨空】",
+        "rank_weight": 10,
+        "stop_loss": 301.62,
+        "strategies": [
+            {
+                "id": "S1",
+                "name": "S1_拉回淨空",
+                "label": "S1拉回",
+                "stop_loss": 301.62,
+                "reason": "N字拉回守穩(低點$283.50)，今日攻上漲停($317.5)即刻發動反彈點火"
+            }
+        ]
+    },
+    "2395.TW": {
+        "ticker": "2395.TW",
+        "name": "研華",
+        "base_date": "2026-12-30",
+        "today_close": 805.0,
+        "est_limit_up": 885.0,
         "resonance_tag": "🚀【S2 絕對淨空創高】",
         "rank_weight": 10,
-        "stop_loss": 179.55,
+        "stop_loss": 840.75,
         "strategies": [
             {
                 "id": "S2",
                 "name": "S2_絕對淨空",
                 "label": "S2創高",
-                "stop_loss": 179.55,
-                "reason": "半年頸線($174.50)沉澱完畢，攻上漲停即完成突破大底"
+                "stop_loss": 840.75,
+                "reason": "半年頸線($855.00)沉澱完畢，攻上漲停即完成突破大底"
+            }
+        ]
+    },
+    "2453.TW": {
+        "ticker": "2453.TW",
+        "name": "凌群",
+        "base_date": "2026-12-30",
+        "today_close": 66.8,
+        "est_limit_up": 73.4,
+        "resonance_tag": "💰【S3 達瓦斯箱體】",
+        "rank_weight": 10,
+        "stop_loss": 69.73,
+        "strategies": [
+            {
+                "id": "S3",
+                "name": "S3_達瓦斯箱體",
+                "label": "S3達瓦斯箱體",
+                "stop_loss": 69.73,
+                "reason": "達瓦斯箱體沉澱 18 天(頂部$69.60)，今日攻上漲停($73.4)即刻突破"
+            }
+        ]
+    },
+    "2454.TW": {
+        "ticker": "2454.TW",
+        "name": "聯發科",
+        "base_date": "2026-12-30",
+        "today_close": 3720.0,
+        "est_limit_up": 4090.0,
+        "resonance_tag": "📦【S4 母子線壓縮】",
+        "rank_weight": 10,
+        "stop_loss": 3885.5,
+        "strategies": [
+            {
+                "id": "S4",
+                "name": "S4_母子壓縮",
+                "label": "S4母子線(4d)",
+                "stop_loss": 3885.5,
+                "reason": "母K壓縮沉澱 4 天，今日攻上漲停($4090.0)即刻突破母K高點($3760.00)"
+            }
+        ]
+    },
+    "2464.TW": {
+        "ticker": "2464.TW",
+        "name": "盟立",
+        "base_date": "2026-12-30",
+        "today_close": 203.5,
+        "est_limit_up": 223.5,
+        "resonance_tag": "💰【S3 達瓦斯箱體】",
+        "rank_weight": 10,
+        "stop_loss": 212.32,
+        "strategies": [
+            {
+                "id": "S3",
+                "name": "S3_達瓦斯箱體",
+                "label": "S3達瓦斯箱體",
+                "stop_loss": 212.32,
+                "reason": "達瓦斯箱體沉澱 7 天(頂部$210.00)，今日攻上漲停($223.5)即刻突破"
+            }
+        ]
+    },
+    "2466.TW": {
+        "ticker": "2466.TW",
+        "name": "冠西電",
+        "base_date": "2026-12-30",
+        "today_close": 450.0,
+        "est_limit_up": 495.0,
+        "resonance_tag": "🚀【S2 絕對淨空創高】",
+        "rank_weight": 10,
+        "stop_loss": 470.25,
+        "strategies": [
+            {
+                "id": "S2",
+                "name": "S2_絕對淨空",
+                "label": "S2創高",
+                "stop_loss": 470.25,
+                "reason": "半年頸線($435.00)沉澱完畢，攻上漲停即完成突破大底"
+            }
+        ]
+    },
+    "2548.TW": {
+        "ticker": "2548.TW",
+        "name": "華固",
+        "base_date": "2026-12-30",
+        "today_close": 106.5,
+        "est_limit_up": 117.0,
+        "resonance_tag": "🎯【S1 拉回淨空】",
+        "rank_weight": 10,
+        "stop_loss": 111.15,
+        "strategies": [
+            {
+                "id": "S1",
+                "name": "S1_拉回淨空",
+                "label": "S1拉回",
+                "stop_loss": 111.15,
+                "reason": "N字拉回守穩(低點$104.50)，今日攻上漲停($117.0)即刻發動反彈點火"
             }
         ]
     },
     "2597.TW": {
         "ticker": "2597.TW",
         "name": "潤弘",
-        "base_date": "2026-12-29",
-        "today_close": 202.5,
-        "est_limit_up": 222.5,
+        "base_date": "2026-12-30",
+        "today_close": 195.0,
+        "est_limit_up": 214.5,
         "resonance_tag": "💰【S3 達瓦斯箱體】",
         "rank_weight": 10,
-        "stop_loss": 211.38,
+        "stop_loss": 203.77,
         "strategies": [
             {
                 "id": "S3",
                 "name": "S3_達瓦斯箱體",
                 "label": "S3達瓦斯箱體",
-                "stop_loss": 211.38,
-                "reason": "達瓦斯箱體沉澱 12 天(頂部$208.50)，今日攻上漲停($222.5)即刻突破"
+                "stop_loss": 203.77,
+                "reason": "達瓦斯箱體沉澱 13 天(頂部$208.50)，今日攻上漲停($214.5)即刻突破"
             }
         ]
     },
     "2634.TW": {
         "ticker": "2634.TW",
         "name": "漢翔",
-        "base_date": "2026-12-29",
-        "today_close": 56.0,
-        "est_limit_up": 61.6,
+        "base_date": "2026-12-30",
+        "today_close": 56.1,
+        "est_limit_up": 61.7,
         "resonance_tag": "📦【S4 母子線壓縮】",
         "rank_weight": 10,
-        "stop_loss": 58.52,
+        "stop_loss": 58.62,
         "strategies": [
             {
                 "id": "S4",
                 "name": "S4_母子壓縮",
-                "label": "S4母子線(4d)",
-                "stop_loss": 58.52,
-                "reason": "母K壓縮沉澱 4 天，今日攻上漲停($61.6)即刻突破母K高點($58.00)"
+                "label": "S4母子線(5d)",
+                "stop_loss": 58.62,
+                "reason": "母K壓縮沉澱 5 天，今日攻上漲停($61.7)即刻突破母K高點($58.00)"
             }
         ]
     },
     "2645.TW": {
         "ticker": "2645.TW",
         "name": "長榮航太",
-        "base_date": "2026-12-29",
+        "base_date": "2026-12-30",
         "today_close": 169.0,
         "est_limit_up": 185.5,
         "resonance_tag": "📦【S4 母子線壓縮】",
@@ -469,168 +524,130 @@
             {
                 "id": "S4",
                 "name": "S4_母子壓縮",
-                "label": "S4母子線(5d)",
+                "label": "S4母子線(6d)",
                 "stop_loss": 176.22,
-                "reason": "母K壓縮沉澱 5 天，今日攻上漲停($185.5)即刻突破母K高點($180.50)"
+                "reason": "母K壓縮沉澱 6 天，今日攻上漲停($185.5)即刻突破母K高點($180.50)"
             }
         ]
     },
     "3019.TW": {
         "ticker": "3019.TW",
         "name": "亞光",
-        "base_date": "2026-12-29",
-        "today_close": 126.0,
-        "est_limit_up": 138.5,
+        "base_date": "2026-12-30",
+        "today_close": 125.5,
+        "est_limit_up": 138.0,
         "resonance_tag": "📦【S4 母子線壓縮】",
         "rank_weight": 10,
-        "stop_loss": 131.57,
+        "stop_loss": 131.1,
         "strategies": [
             {
                 "id": "S4",
                 "name": "S4_母子壓縮",
-                "label": "S4母子線(4d)",
-                "stop_loss": 131.57,
-                "reason": "母K壓縮沉澱 4 天，今日攻上漲停($138.5)即刻突破母K高點($131.00)"
-            }
-        ]
-    },
-    "3022.TW": {
-        "ticker": "3022.TW",
-        "name": "威強電",
-        "base_date": "2026-12-29",
-        "today_close": 102.5,
-        "est_limit_up": 112.5,
-        "resonance_tag": "🚀【S2 絕對淨空創高】",
-        "rank_weight": 10,
-        "stop_loss": 106.88,
-        "strategies": [
-            {
-                "id": "S2",
-                "name": "S2_絕對淨空",
-                "label": "S2創高",
-                "stop_loss": 106.88,
-                "reason": "半年頸線($98.60)沉澱完畢，攻上漲停即完成突破大底"
-            }
-        ]
-    },
-    "3023.TW": {
-        "ticker": "3023.TW",
-        "name": "信邦",
-        "base_date": "2026-12-29",
-        "today_close": 323.5,
-        "est_limit_up": 355.5,
-        "resonance_tag": "🚀【S2 絕對淨空創高】",
-        "rank_weight": 10,
-        "stop_loss": 337.72,
-        "strategies": [
-            {
-                "id": "S2",
-                "name": "S2_絕對淨空",
-                "label": "S2創高",
-                "stop_loss": 337.72,
-                "reason": "半年頸線($348.00)沉澱完畢，攻上漲停即完成突破大底"
-            }
-        ]
-    },
-    "3029.TW": {
-        "ticker": "3029.TW",
-        "name": "零壹",
-        "base_date": "2026-12-29",
-        "today_close": 170.5,
-        "est_limit_up": 187.5,
-        "resonance_tag": "📦【S4 母子線壓縮】",
-        "rank_weight": 10,
-        "stop_loss": 178.12,
-        "strategies": [
-            {
-                "id": "S4",
-                "name": "S4_母子壓縮",
-                "label": "S4母子線(6d)",
-                "stop_loss": 178.12,
-                "reason": "母K壓縮沉澱 6 天，今日攻上漲停($187.5)即刻突破母K高點($173.50)"
-            }
-        ]
-    },
-    "3088.TWO": {
-        "ticker": "3088.TWO",
-        "name": "艾訊",
-        "base_date": "2026-12-29",
-        "today_close": 124.0,
-        "est_limit_up": 136.0,
-        "resonance_tag": "📦【S4 母子線壓縮】",
-        "rank_weight": 10,
-        "stop_loss": 129.2,
-        "strategies": [
-            {
-                "id": "S4",
-                "name": "S4_母子壓縮",
-                "label": "S4母子線(4d)",
-                "stop_loss": 129.2,
-                "reason": "母K壓縮沉澱 4 天，今日攻上漲停($136.0)即刻突破母K高點($127.50)"
+                "label": "S4母子線(5d)",
+                "stop_loss": 131.1,
+                "reason": "母K壓縮沉澱 5 天，今日攻上漲停($138.0)即刻突破母K高點($131.00)"
             }
         ]
     },
     "3293.TWO": {
         "ticker": "3293.TWO",
-        "name": "鈊象",
-        "base_date": "2026-12-29",
-        "today_close": 818.0,
-        "est_limit_up": 899.0,
+        "name": "3293.TWO",
+        "base_date": "2026-12-30",
+        "today_close": 812.0,
+        "est_limit_up": 893.0,
         "resonance_tag": "🚀【S2 絕對淨空創高】",
         "rank_weight": 10,
-        "stop_loss": 854.05,
+        "stop_loss": 848.35,
         "strategies": [
             {
                 "id": "S2",
                 "name": "S2_絕對淨空",
                 "label": "S2創高",
-                "stop_loss": 854.05,
+                "stop_loss": 848.35,
                 "reason": "半年頸線($849.00)沉澱完畢，攻上漲停即完成突破大底"
+            }
+        ]
+    },
+    "3305.TW": {
+        "ticker": "3305.TW",
+        "name": "昇貿",
+        "base_date": "2026-12-30",
+        "today_close": 103.5,
+        "est_limit_up": 113.5,
+        "resonance_tag": "💰【S3 達瓦斯箱體】",
+        "rank_weight": 10,
+        "stop_loss": 108.48,
+        "strategies": [
+            {
+                "id": "S3",
+                "name": "S3_達瓦斯箱體",
+                "label": "S3達瓦斯箱體",
+                "stop_loss": 108.48,
+                "reason": "達瓦斯箱體沉澱 21 天(頂部$113.00)，今日攻上漲停($113.5)即刻突破"
             }
         ]
     },
     "3380.TW": {
         "ticker": "3380.TW",
         "name": "明泰",
-        "base_date": "2026-12-29",
-        "today_close": 31.0,
-        "est_limit_up": 34.1,
+        "base_date": "2026-12-30",
+        "today_close": 30.8,
+        "est_limit_up": 33.85,
         "resonance_tag": "📦【S4 母子線壓縮】",
         "rank_weight": 10,
-        "stop_loss": 32.4,
+        "stop_loss": 32.16,
         "strategies": [
             {
                 "id": "S4",
                 "name": "S4_母子壓縮",
-                "label": "S4母子線(4d)",
-                "stop_loss": 32.4,
-                "reason": "母K壓縮沉澱 4 天，今日攻上漲停($34.1)即刻突破母K高點($31.80)"
+                "label": "S4母子線(5d)",
+                "stop_loss": 32.16,
+                "reason": "母K壓縮沉澱 5 天，今日攻上漲停($33.85)即刻突破母K高點($31.80)"
+            }
+        ]
+    },
+    "3413.TW": {
+        "ticker": "3413.TW",
+        "name": "京鼎",
+        "base_date": "2026-12-30",
+        "today_close": 240.5,
+        "est_limit_up": 264.5,
+        "resonance_tag": "🎯【S1 拉回淨空】",
+        "rank_weight": 10,
+        "stop_loss": 251.27,
+        "strategies": [
+            {
+                "id": "S1",
+                "name": "S1_拉回淨空",
+                "label": "S1拉回",
+                "stop_loss": 251.27,
+                "reason": "N字拉回守穩(低點$234.50)，今日攻上漲停($264.5)即刻發動反彈點火"
             }
         ]
     },
     "3533.TW": {
         "ticker": "3533.TW",
         "name": "嘉澤",
-        "base_date": "2026-12-29",
-        "today_close": 1735.0,
-        "est_limit_up": 1905.0,
+        "base_date": "2026-12-30",
+        "today_close": 1760.0,
+        "est_limit_up": 1935.0,
         "resonance_tag": "📦【S4 母子線壓縮】",
         "rank_weight": 10,
-        "stop_loss": 1809.75,
+        "stop_loss": 1838.25,
         "strategies": [
             {
                 "id": "S4",
                 "name": "S4_母子壓縮",
-                "label": "S4母子線(5d)",
-                "stop_loss": 1809.75,
-                "reason": "母K壓縮沉澱 5 天，今日攻上漲停($1905.0)即刻突破母K高點($1835.00)"
+                "label": "S4母子線(6d)",
+                "stop_loss": 1838.25,
+                "reason": "母K壓縮沉澱 6 天，今日攻上漲停($1935.0)即刻突破母K高點($1835.00)"
             }
         ]
     },
     "3594.TWO": {
         "ticker": "3594.TWO",
-        "name": "磐儀",
-        "base_date": "2026-12-29",
+        "name": "3594.TWO",
+        "base_date": "2026-12-30",
         "today_close": 51.3,
         "est_limit_up": 56.4,
         "resonance_tag": "🚀【S2 絕對淨空創高】",
@@ -646,219 +663,238 @@
             }
         ]
     },
-    "3685.TWO": {
-        "ticker": "3685.TWO",
-        "name": "元創精密",
-        "base_date": "2026-12-29",
-        "today_close": 38.35,
-        "est_limit_up": 42.15,
-        "resonance_tag": "🚀【S2 絕對淨空創高】",
+    "3702.TW": {
+        "ticker": "3702.TW",
+        "name": "大聯大",
+        "base_date": "2026-12-30",
+        "today_close": 88.6,
+        "est_limit_up": 97.4,
+        "resonance_tag": "🎯【S1 拉回淨空】",
         "rank_weight": 10,
-        "stop_loss": 40.04,
+        "stop_loss": 92.53,
         "strategies": [
             {
-                "id": "S2",
-                "name": "S2_絕對淨空",
-                "label": "S2創高",
-                "stop_loss": 40.04,
-                "reason": "半年頸線($39.95)沉澱完畢，攻上漲停即完成突破大底"
+                "id": "S1",
+                "name": "S1_拉回淨空",
+                "label": "S1拉回",
+                "stop_loss": 92.53,
+                "reason": "N字拉回守穩(低點$88.30)，今日攻上漲停($97.4)即刻發動反彈點火"
             }
         ]
     },
-    "3704.TW": {
-        "ticker": "3704.TW",
-        "name": "合勤控",
-        "base_date": "2026-12-29",
-        "today_close": 56.0,
-        "est_limit_up": 61.6,
+    "3715.TW": {
+        "ticker": "3715.TW",
+        "name": "定穎投控",
+        "base_date": "2026-12-30",
+        "today_close": 157.5,
+        "est_limit_up": 173.0,
         "resonance_tag": "📦【S4 母子線壓縮】",
         "rank_weight": 10,
-        "stop_loss": 58.52,
+        "stop_loss": 164.35,
         "strategies": [
             {
                 "id": "S4",
                 "name": "S4_母子壓縮",
-                "label": "S4母子線(4d)",
-                "stop_loss": 58.52,
-                "reason": "母K壓縮沉澱 4 天，今日攻上漲停($61.6)即刻突破母K高點($55.80)"
+                "label": "S4母子線(5d)",
+                "stop_loss": 164.35,
+                "reason": "母K壓縮沉澱 5 天，今日攻上漲停($173.0)即刻突破母K高點($162.50)"
             }
         ]
     },
     "4105.TWO": {
         "ticker": "4105.TWO",
-        "name": "東洋",
-        "base_date": "2026-12-29",
-        "today_close": 91.3,
-        "est_limit_up": 100.0,
-        "resonance_tag": "🚀【S2 絕對淨空創高】",
+        "name": "4105.TWO",
+        "base_date": "2026-12-30",
+        "today_close": 91.7,
+        "est_limit_up": 100.5,
+        "resonance_tag": "🎯【S1 拉回淨空】",
         "rank_weight": 10,
-        "stop_loss": 95.0,
+        "stop_loss": 95.47,
         "strategies": [
             {
-                "id": "S2",
-                "name": "S2_絕對淨空",
-                "label": "S2創高",
-                "stop_loss": 95.0,
-                "reason": "半年頸線($90.50)沉澱完畢，攻上漲停即完成突破大底"
+                "id": "S1",
+                "name": "S1_拉回淨空",
+                "label": "S1拉回",
+                "stop_loss": 95.47,
+                "reason": "N字拉回守穩(低點$90.00)，今日攻上漲停($100.5)即刻發動反彈點火"
             }
         ]
     },
     "4510.TWO": {
         "ticker": "4510.TWO",
-        "name": "高鋒",
-        "base_date": "2026-12-29",
-        "today_close": 41.75,
-        "est_limit_up": 45.9,
+        "name": "4510.TWO",
+        "base_date": "2026-12-30",
+        "today_close": 41.05,
+        "est_limit_up": 45.15,
         "resonance_tag": "📦【S4 母子線壓縮】",
         "rank_weight": 10,
-        "stop_loss": 43.6,
+        "stop_loss": 42.89,
         "strategies": [
             {
                 "id": "S4",
                 "name": "S4_母子壓縮",
-                "label": "S4母子線(6d)",
-                "stop_loss": 43.6,
-                "reason": "母K壓縮沉澱 6 天，今日攻上漲停($45.9)即刻突破母K高點($42.55)"
+                "label": "S4母子線(7d)",
+                "stop_loss": 42.89,
+                "reason": "母K壓縮沉澱 7 天，今日攻上漲停($45.15)即刻突破母K高點($42.55)"
             }
         ]
     },
     "4561.TWO": {
         "ticker": "4561.TWO",
-        "name": "健椿",
-        "base_date": "2026-12-29",
-        "today_close": 49.55,
-        "est_limit_up": 54.5,
+        "name": "4561.TWO",
+        "base_date": "2026-12-30",
+        "today_close": 48.75,
+        "est_limit_up": 53.6,
         "resonance_tag": "📦【S4 母子線壓縮】",
         "rank_weight": 10,
-        "stop_loss": 51.77,
+        "stop_loss": 50.92,
         "strategies": [
             {
                 "id": "S4",
                 "name": "S4_母子壓縮",
-                "label": "S4母子線(4d)",
-                "stop_loss": 51.77,
-                "reason": "母K壓縮沉澱 4 天，今日攻上漲停($54.5)即刻突破母K高點($52.70)"
+                "label": "S4母子線(5d)",
+                "stop_loss": 50.92,
+                "reason": "母K壓縮沉澱 5 天，今日攻上漲停($53.6)即刻突破母K高點($52.70)"
             }
         ]
     },
     "4566.TW": {
         "ticker": "4566.TW",
         "name": "時碩工業",
-        "base_date": "2026-12-29",
-        "today_close": 73.4,
-        "est_limit_up": 80.7,
+        "base_date": "2026-12-30",
+        "today_close": 73.6,
+        "est_limit_up": 80.9,
         "resonance_tag": "📦【S4 母子線壓縮】",
         "rank_weight": 10,
-        "stop_loss": 76.66,
+        "stop_loss": 76.86,
         "strategies": [
             {
                 "id": "S4",
                 "name": "S4_母子壓縮",
-                "label": "S4母子線(6d)",
-                "stop_loss": 76.66,
-                "reason": "母K壓縮沉澱 6 天，今日攻上漲停($80.7)即刻突破母K高點($75.90)"
+                "label": "S4母子線(7d)",
+                "stop_loss": 76.86,
+                "reason": "母K壓縮沉澱 7 天，今日攻上漲停($80.9)即刻突破母K高點($75.90)"
             }
         ]
     },
-    "4571.TW": {
-        "ticker": "4571.TW",
-        "name": "鈞興-KY",
-        "base_date": "2026-12-29",
-        "today_close": 198.5,
-        "est_limit_up": 218.0,
+    "4576.TW": {
+        "ticker": "4576.TW",
+        "name": "大銀微系統",
+        "base_date": "2026-12-30",
+        "today_close": 303.0,
+        "est_limit_up": 333.0,
         "resonance_tag": "📦【S4 母子線壓縮】",
         "rank_weight": 10,
-        "stop_loss": 207.1,
+        "stop_loss": 316.35,
+        "strategies": [
+            {
+                "id": "S4",
+                "name": "S4_母子壓縮",
+                "label": "S4母子線(4d)",
+                "stop_loss": 316.35,
+                "reason": "母K壓縮沉澱 4 天，今日攻上漲停($333.0)即刻突破母K高點($310.00)"
+            }
+        ]
+    },
+    "4585.TW": {
+        "ticker": "4585.TW",
+        "name": "達明",
+        "base_date": "2026-12-30",
+        "today_close": 247.0,
+        "est_limit_up": 271.5,
+        "resonance_tag": "📦【S4 母子線壓縮】",
+        "rank_weight": 10,
+        "stop_loss": 257.93,
+        "strategies": [
+            {
+                "id": "S4",
+                "name": "S4_母子壓縮",
+                "label": "S4母子線(4d)",
+                "stop_loss": 257.93,
+                "reason": "母K壓縮沉澱 4 天，今日攻上漲停($271.5)即刻突破母K高點($260.00)"
+            }
+        ]
+    },
+    "4906.TW": {
+        "ticker": "4906.TW",
+        "name": "正文",
+        "base_date": "2026-12-30",
+        "today_close": 37.5,
+        "est_limit_up": 41.25,
+        "resonance_tag": "📦【S4 母子線壓縮】",
+        "rank_weight": 10,
+        "stop_loss": 39.19,
         "strategies": [
             {
                 "id": "S4",
                 "name": "S4_母子壓縮",
                 "label": "S4母子線(5d)",
-                "stop_loss": 207.1,
-                "reason": "母K壓縮沉澱 5 天，今日攻上漲停($218.0)即刻突破母K高點($209.00)"
-            }
-        ]
-    },
-    "4743.TWO": {
-        "ticker": "4743.TWO",
-        "name": "合一",
-        "base_date": "2026-12-29",
-        "today_close": 46.3,
-        "est_limit_up": 50.9,
-        "resonance_tag": "📦【S4 母子線壓縮】",
-        "rank_weight": 10,
-        "stop_loss": 48.35,
-        "strategies": [
-            {
-                "id": "S4",
-                "name": "S4_母子壓縮",
-                "label": "S4母子線(5d)",
-                "stop_loss": 48.35,
-                "reason": "母K壓縮沉澱 5 天，今日攻上漲停($50.9)即刻突破母K高點($49.75)"
+                "stop_loss": 39.19,
+                "reason": "母K壓縮沉澱 5 天，今日攻上漲停($41.25)即刻突破母K高點($39.70)"
             }
         ]
     },
     "4919.TW": {
         "ticker": "4919.TW",
         "name": "新唐",
-        "base_date": "2026-12-29",
-        "today_close": 120.5,
-        "est_limit_up": 132.5,
+        "base_date": "2026-12-30",
+        "today_close": 116.0,
+        "est_limit_up": 127.5,
         "resonance_tag": "📦【S4 母子線壓縮】",
         "rank_weight": 10,
-        "stop_loss": 125.88,
+        "stop_loss": 121.12,
         "strategies": [
             {
                 "id": "S4",
                 "name": "S4_母子壓縮",
-                "label": "S4母子線(4d)",
-                "stop_loss": 125.88,
-                "reason": "母K壓縮沉澱 4 天，今日攻上漲停($132.5)即刻突破母K高點($123.50)"
+                "label": "S4母子線(5d)",
+                "stop_loss": 121.12,
+                "reason": "母K壓縮沉澱 5 天，今日攻上漲停($127.5)即刻突破母K高點($123.50)"
             }
         ]
     },
-    "5269.TW": {
-        "ticker": "5269.TW",
-        "name": "祥碩",
-        "base_date": "2026-12-29",
-        "today_close": 1210.0,
-        "est_limit_up": 1330.0,
-        "resonance_tag": "🎯【S1 拉回淨空】",
+    "4953.TWO": {
+        "ticker": "4953.TWO",
+        "name": "4953.TWO",
+        "base_date": "2026-12-30",
+        "today_close": 134.0,
+        "est_limit_up": 147.0,
+        "resonance_tag": "🚀【S2 絕對淨空創高】",
         "rank_weight": 10,
-        "stop_loss": 1263.5,
+        "stop_loss": 139.65,
         "strategies": [
             {
-                "id": "S1",
-                "name": "S1_拉回淨空",
-                "label": "S1拉回",
-                "stop_loss": 1263.5,
-                "reason": "N字拉回守穩(低點$1185.00)，今日攻上漲停($1330.0)即刻發動反彈點火"
+                "id": "S2",
+                "name": "S2_絕對淨空",
+                "label": "S2創高",
+                "stop_loss": 139.65,
+                "reason": "半年頸線($132.50)沉澱完畢，攻上漲停即完成突破大底"
             }
         ]
     },
-    "5392.TWO": {
-        "ticker": "5392.TWO",
-        "name": "能率",
-        "base_date": "2026-12-29",
-        "today_close": 34.6,
-        "est_limit_up": 38.05,
+    "5309.TWO": {
+        "ticker": "5309.TWO",
+        "name": "5309.TWO",
+        "base_date": "2026-12-30",
+        "today_close": 49.45,
+        "est_limit_up": 54.3,
         "resonance_tag": "📦【S4 母子線壓縮】",
         "rank_weight": 10,
-        "stop_loss": 36.15,
+        "stop_loss": 51.58,
         "strategies": [
             {
                 "id": "S4",
                 "name": "S4_母子壓縮",
-                "label": "S4母子線(6d)",
-                "stop_loss": 36.15,
-                "reason": "母K壓縮沉澱 6 天，今日攻上漲停($38.05)即刻突破母K高點($36.85)"
+                "label": "S4母子線(7d)",
+                "stop_loss": 51.58,
+                "reason": "母K壓縮沉澱 7 天，今日攻上漲停($54.3)即刻突破母K高點($50.70)"
             }
         ]
     },
     "6108.TW": {
         "ticker": "6108.TW",
         "name": "競國",
-        "base_date": "2026-12-29",
+        "base_date": "2026-12-30",
         "today_close": 50.7,
         "est_limit_up": 55.7,
         "resonance_tag": "🚀【S2 絕對淨空創高】",
@@ -876,343 +912,343 @@
     },
     "6121.TWO": {
         "ticker": "6121.TWO",
-        "name": "新普",
-        "base_date": "2026-12-29",
-        "today_close": 295.0,
-        "est_limit_up": 324.5,
+        "name": "6121.TWO",
+        "base_date": "2026-12-30",
+        "today_close": 288.0,
+        "est_limit_up": 316.5,
         "resonance_tag": "🎯【S1 拉回淨空】",
         "rank_weight": 10,
-        "stop_loss": 308.27,
+        "stop_loss": 300.68,
         "strategies": [
             {
                 "id": "S1",
                 "name": "S1_拉回淨空",
                 "label": "S1拉回",
-                "stop_loss": 308.27,
-                "reason": "N字拉回守穩(低點$277.00)，今日攻上漲停($324.5)即刻發動反彈點火"
+                "stop_loss": 300.68,
+                "reason": "N字拉回守穩(低點$277.00)，今日攻上漲停($316.5)即刻發動反彈點火"
+            }
+        ]
+    },
+    "6163.TWO": {
+        "ticker": "6163.TWO",
+        "name": "6163.TWO",
+        "base_date": "2026-12-30",
+        "today_close": 43.1,
+        "est_limit_up": 47.4,
+        "resonance_tag": "📦【S4 母子線壓縮】",
+        "rank_weight": 10,
+        "stop_loss": 45.03,
+        "strategies": [
+            {
+                "id": "S4",
+                "name": "S4_母子壓縮",
+                "label": "S4母子線(4d)",
+                "stop_loss": 45.03,
+                "reason": "母K壓縮沉澱 4 天，今日攻上漲停($47.4)即刻突破母K高點($44.35)"
             }
         ]
     },
     "6166.TW": {
         "ticker": "6166.TW",
         "name": "凌華",
-        "base_date": "2026-12-29",
-        "today_close": 140.5,
-        "est_limit_up": 154.5,
+        "base_date": "2026-12-30",
+        "today_close": 137.5,
+        "est_limit_up": 151.0,
         "resonance_tag": "📦【S4 母子線壓縮】",
         "rank_weight": 10,
-        "stop_loss": 146.78,
-        "strategies": [
-            {
-                "id": "S4",
-                "name": "S4_母子壓縮",
-                "label": "S4母子線(5d)",
-                "stop_loss": 146.78,
-                "reason": "母K壓縮沉澱 5 天，今日攻上漲停($154.5)即刻突破母K高點($139.50)"
-            }
-        ]
-    },
-    "6188.TWO": {
-        "ticker": "6188.TWO",
-        "name": "廣明",
-        "base_date": "2026-12-29",
-        "today_close": 54.4,
-        "est_limit_up": 59.8,
-        "resonance_tag": "📦【S4 母子線壓縮】",
-        "rank_weight": 10,
-        "stop_loss": 56.81,
+        "stop_loss": 143.45,
         "strategies": [
             {
                 "id": "S4",
                 "name": "S4_母子壓縮",
                 "label": "S4母子線(6d)",
-                "stop_loss": 56.81,
-                "reason": "母K壓縮沉澱 6 天，今日攻上漲停($59.8)即刻突破母K高點($54.60)"
+                "stop_loss": 143.45,
+                "reason": "母K壓縮沉澱 6 天，今日攻上漲停($151.0)即刻突破母K高點($139.50)"
+            }
+        ]
+    },
+    "6188.TWO": {
+        "ticker": "6188.TWO",
+        "name": "6188.TWO",
+        "base_date": "2026-12-30",
+        "today_close": 53.5,
+        "est_limit_up": 58.8,
+        "resonance_tag": "📦【S4 母子線壓縮】",
+        "rank_weight": 10,
+        "stop_loss": 55.86,
+        "strategies": [
+            {
+                "id": "S4",
+                "name": "S4_母子壓縮",
+                "label": "S4母子線(7d)",
+                "stop_loss": 55.86,
+                "reason": "母K壓縮沉澱 7 天，今日攻上漲停($58.8)即刻突破母K高點($54.60)"
             }
         ]
     },
     "6206.TW": {
         "ticker": "6206.TW",
         "name": "飛捷",
-        "base_date": "2026-12-29",
-        "today_close": 130.5,
-        "est_limit_up": 143.5,
+        "base_date": "2026-12-30",
+        "today_close": 130.0,
+        "est_limit_up": 143.0,
         "resonance_tag": "📦【S4 母子線壓縮】",
         "rank_weight": 10,
-        "stop_loss": 136.32,
+        "stop_loss": 135.85,
         "strategies": [
             {
                 "id": "S4",
                 "name": "S4_母子壓縮",
                 "label": "S4母子線(6d)",
-                "stop_loss": 136.32,
-                "reason": "母K壓縮沉澱 6 天，今日攻上漲停($143.5)即刻突破母K高點($129.00)"
+                "stop_loss": 135.85,
+                "reason": "母K壓縮沉澱 6 天，今日攻上漲停($143.0)即刻突破母K高點($132.50)"
+            }
+        ]
+    },
+    "6215.TW": {
+        "ticker": "6215.TW",
+        "name": "和椿",
+        "base_date": "2026-12-30",
+        "today_close": 89.0,
+        "est_limit_up": 97.9,
+        "resonance_tag": "📦【S4 母子線壓縮】",
+        "rank_weight": 10,
+        "stop_loss": 93.0,
+        "strategies": [
+            {
+                "id": "S4",
+                "name": "S4_母子壓縮",
+                "label": "S4母子線(4d)",
+                "stop_loss": 93.0,
+                "reason": "母K壓縮沉澱 4 天，今日攻上漲停($97.9)即刻突破母K高點($90.20)"
+            }
+        ]
+    },
+    "6231.TWO": {
+        "ticker": "6231.TWO",
+        "name": "6231.TWO",
+        "base_date": "2026-12-30",
+        "today_close": 280.0,
+        "est_limit_up": 308.0,
+        "resonance_tag": "📦【S4 母子線壓縮】",
+        "rank_weight": 10,
+        "stop_loss": 292.6,
+        "strategies": [
+            {
+                "id": "S4",
+                "name": "S4_母子壓縮",
+                "label": "S4母子線(4d)",
+                "stop_loss": 292.6,
+                "reason": "母K壓縮沉澱 4 天，今日攻上漲停($308.0)即刻突破母K高點($286.61)"
+            }
+        ]
+    },
+    "6245.TWO": {
+        "ticker": "6245.TWO",
+        "name": "6245.TWO",
+        "base_date": "2026-12-30",
+        "today_close": 165.5,
+        "est_limit_up": 182.0,
+        "resonance_tag": "📦【S4 母子線壓縮】",
+        "rank_weight": 10,
+        "stop_loss": 172.9,
+        "strategies": [
+            {
+                "id": "S4",
+                "name": "S4_母子壓縮",
+                "label": "S4母子線(4d)",
+                "stop_loss": 172.9,
+                "reason": "母K壓縮沉澱 4 天，今日攻上漲停($182.0)即刻突破母K高點($171.50)"
+            }
+        ]
+    },
+    "6271.TW": {
+        "ticker": "6271.TW",
+        "name": "同欣電",
+        "base_date": "2026-12-30",
+        "today_close": 207.0,
+        "est_limit_up": 227.5,
+        "resonance_tag": "📦【S4 母子線壓縮】",
+        "rank_weight": 10,
+        "stop_loss": 216.12,
+        "strategies": [
+            {
+                "id": "S4",
+                "name": "S4_母子壓縮",
+                "label": "S4母子線(7d)",
+                "stop_loss": 216.12,
+                "reason": "母K壓縮沉澱 7 天，今日攻上漲停($227.5)即刻突破母K高點($215.50)"
             }
         ]
     },
     "6409.TW": {
         "ticker": "6409.TW",
         "name": "旭隼",
-        "base_date": "2026-12-29",
-        "today_close": 770.0,
-        "est_limit_up": 847.0,
+        "base_date": "2026-12-30",
+        "today_close": 757.0,
+        "est_limit_up": 832.0,
         "resonance_tag": "🎯【S1 拉回淨空】",
         "rank_weight": 10,
-        "stop_loss": 804.65,
+        "stop_loss": 790.4,
         "strategies": [
             {
                 "id": "S1",
                 "name": "S1_拉回淨空",
                 "label": "S1拉回",
-                "stop_loss": 804.65,
-                "reason": "N字拉回守穩(低點$701.00)，今日攻上漲停($847.0)即刻發動反彈點火"
+                "stop_loss": 790.4,
+                "reason": "N字拉回守穩(低點$701.00)，今日攻上漲停($832.0)即刻發動反彈點火"
             }
         ]
     },
     "6414.TW": {
         "ticker": "6414.TW",
         "name": "樺漢",
-        "base_date": "2026-12-29",
-        "today_close": 375.5,
-        "est_limit_up": 413.0,
+        "base_date": "2026-12-30",
+        "today_close": 368.5,
+        "est_limit_up": 405.0,
         "resonance_tag": "📦【S4 母子線壓縮】",
         "rank_weight": 10,
-        "stop_loss": 392.35,
+        "stop_loss": 384.75,
         "strategies": [
             {
                 "id": "S4",
                 "name": "S4_母子壓縮",
-                "label": "S4母子線(5d)",
-                "stop_loss": 392.35,
-                "reason": "母K壓縮沉澱 5 天，今日攻上漲停($413.0)即刻突破母K高點($372.00)"
+                "label": "S4母子線(6d)",
+                "stop_loss": 384.75,
+                "reason": "母K壓縮沉澱 6 天，今日攻上漲停($405.0)即刻突破母K高點($372.00)"
             }
         ]
     },
     "6526.TW": {
         "ticker": "6526.TW",
         "name": "達發",
-        "base_date": "2026-12-29",
-        "today_close": 916.0,
-        "est_limit_up": 1005.0,
+        "base_date": "2026-12-30",
+        "today_close": 897.0,
+        "est_limit_up": 986.0,
         "resonance_tag": "📦【S4 母子線壓縮】",
         "rank_weight": 10,
-        "stop_loss": 954.75,
+        "stop_loss": 936.7,
         "strategies": [
             {
                 "id": "S4",
                 "name": "S4_母子壓縮",
-                "label": "S4母子線(4d)",
-                "stop_loss": 954.75,
-                "reason": "母K壓縮沉澱 4 天，今日攻上漲停($1005.0)即刻突破母K高點($925.00)"
+                "label": "S4母子線(5d)",
+                "stop_loss": 936.7,
+                "reason": "母K壓縮沉澱 5 天，今日攻上漲停($986.0)即刻突破母K高點($925.00)"
             }
         ]
     },
-    "6670.TW": {
-        "ticker": "6670.TW",
-        "name": "復盛應用",
-        "base_date": "2026-12-29",
-        "today_close": 292.5,
-        "est_limit_up": 321.5,
+    "6579.TW": {
+        "ticker": "6579.TW",
+        "name": "研揚",
+        "base_date": "2026-12-30",
+        "today_close": 170.5,
+        "est_limit_up": 187.5,
         "resonance_tag": "🚀【S2 絕對淨空創高】",
         "rank_weight": 10,
-        "stop_loss": 305.43,
+        "stop_loss": 178.12,
         "strategies": [
             {
                 "id": "S2",
                 "name": "S2_絕對淨空",
                 "label": "S2創高",
-                "stop_loss": 305.43,
-                "reason": "半年頸線($296.50)沉澱完畢，攻上漲停即完成突破大底"
-            }
-        ]
-    },
-    "6689.TW": {
-        "ticker": "6689.TW",
-        "name": "伊雲谷",
-        "base_date": "2026-12-29",
-        "today_close": 65.7,
-        "est_limit_up": 72.2,
-        "resonance_tag": "📦【S4 母子線壓縮】",
-        "rank_weight": 10,
-        "stop_loss": 68.59,
-        "strategies": [
-            {
-                "id": "S4",
-                "name": "S4_母子壓縮",
-                "label": "S4母子線(6d)",
-                "stop_loss": 68.59,
-                "reason": "母K壓縮沉澱 6 天，今日攻上漲停($72.2)即刻突破母K高點($67.80)"
+                "stop_loss": 178.12,
+                "reason": "半年頸線($172.00)沉澱完畢，攻上漲停即完成突破大底"
             }
         ]
     },
     "6691.TW": {
         "ticker": "6691.TW",
         "name": "洋基工程",
-        "base_date": "2026-12-29",
-        "today_close": 570.0,
-        "est_limit_up": 627.0,
+        "base_date": "2026-12-30",
+        "today_close": 567.0,
+        "est_limit_up": 623.0,
         "resonance_tag": "📦【S4 母子線壓縮】",
         "rank_weight": 10,
-        "stop_loss": 595.65,
+        "stop_loss": 591.85,
         "strategies": [
             {
                 "id": "S4",
                 "name": "S4_母子壓縮",
-                "label": "S4母子線(5d)",
-                "stop_loss": 595.65,
-                "reason": "母K壓縮沉澱 5 天，今日攻上漲停($627.0)即刻突破母K高點($597.00)"
+                "label": "S4母子線(6d)",
+                "stop_loss": 591.85,
+                "reason": "母K壓縮沉澱 6 天，今日攻上漲停($623.0)即刻突破母K高點($597.00)"
             }
         ]
     },
-    "6811.TWO": {
-        "ticker": "6811.TWO",
-        "name": "宏碁資訊",
-        "base_date": "2026-12-29",
-        "today_close": 294.0,
-        "est_limit_up": 323.0,
-        "resonance_tag": "🚀【S2 絕對淨空創高】",
-        "rank_weight": 10,
-        "stop_loss": 306.85,
-        "strategies": [
-            {
-                "id": "S2",
-                "name": "S2_絕對淨空",
-                "label": "S2創高",
-                "stop_loss": 306.85,
-                "reason": "半年頸線($293.00)沉澱完畢，攻上漲停即完成突破大底"
-            }
-        ]
-    },
-    "6922.TWO": {
-        "ticker": "6922.TWO",
-        "name": "宸曜",
-        "base_date": "2026-12-29",
-        "today_close": 260.0,
-        "est_limit_up": 286.0,
-        "resonance_tag": "🚀【S2 絕對淨空創高】",
-        "rank_weight": 10,
-        "stop_loss": 271.7,
-        "strategies": [
-            {
-                "id": "S2",
-                "name": "S2_絕對淨空",
-                "label": "S2創高",
-                "stop_loss": 271.7,
-                "reason": "半年頸線($260.00)沉澱完畢，攻上漲停即完成突破大底"
-            }
-        ]
-    },
-    "6944.TW": {
-        "ticker": "6944.TW",
-        "name": "兆聯實業",
-        "base_date": "2026-12-29",
-        "today_close": 616.0,
-        "est_limit_up": 677.0,
+    "7777.TWO": {
+        "ticker": "7777.TWO",
+        "name": "7777.TWO",
+        "base_date": "2026-12-30",
+        "today_close": 31.45,
+        "est_limit_up": 34.55,
         "resonance_tag": "📦【S4 母子線壓縮】",
         "rank_weight": 10,
-        "stop_loss": 643.15,
-        "strategies": [
-            {
-                "id": "S4",
-                "name": "S4_母子壓縮",
-                "label": "S4母子線(5d)",
-                "stop_loss": 643.15,
-                "reason": "母K壓縮沉澱 5 天，今日攻上漲停($677.0)即刻突破母K高點($607.00)"
-            }
-        ]
-    },
-    "7799.TW": {
-        "ticker": "7799.TW",
-        "name": "禾榮科",
-        "base_date": "2026-12-29",
-        "today_close": 486.0,
-        "est_limit_up": 534.0,
-        "resonance_tag": "💰【S3 達瓦斯箱體】",
-        "rank_weight": 10,
-        "stop_loss": 510.72,
-        "strategies": [
-            {
-                "id": "S3",
-                "name": "S3_達瓦斯箱體",
-                "label": "S3達瓦斯箱體",
-                "stop_loss": 510.72,
-                "reason": "達瓦斯箱體沉澱 12 天(頂部$532.00)，今日攻上漲停($534.0)即刻突破"
-            }
-        ]
-    },
-    "8069.TWO": {
-        "ticker": "8069.TWO",
-        "name": "元太",
-        "base_date": "2026-12-29",
-        "today_close": 150.0,
-        "est_limit_up": 165.0,
-        "resonance_tag": "📦【S4 母子線壓縮】",
-        "rank_weight": 10,
-        "stop_loss": 156.75,
+        "stop_loss": 32.82,
         "strategies": [
             {
                 "id": "S4",
                 "name": "S4_母子壓縮",
                 "label": "S4母子線(4d)",
-                "stop_loss": 156.75,
-                "reason": "母K壓縮沉澱 4 天，今日攻上漲停($165.0)即刻突破母K高點($152.50)"
+                "stop_loss": 32.82,
+                "reason": "母K壓縮沉澱 4 天，今日攻上漲停($34.55)即刻突破母K高點($31.80)"
             }
         ]
     },
-    "8234.TWO": {
-        "ticker": "8234.TWO",
-        "name": "新漢",
-        "base_date": "2026-12-29",
-        "today_close": 83.1,
-        "est_limit_up": 91.4,
+    "8069.TWO": {
+        "ticker": "8069.TWO",
+        "name": "8069.TWO",
+        "base_date": "2026-12-30",
+        "today_close": 147.0,
+        "est_limit_up": 161.5,
         "resonance_tag": "📦【S4 母子線壓縮】",
         "rank_weight": 10,
-        "stop_loss": 86.83,
+        "stop_loss": 153.42,
         "strategies": [
             {
                 "id": "S4",
                 "name": "S4_母子壓縮",
                 "label": "S4母子線(5d)",
-                "stop_loss": 86.83,
-                "reason": "母K壓縮沉澱 5 天，今日攻上漲停($91.4)即刻突破母K高點($82.90)"
+                "stop_loss": 153.42,
+                "reason": "母K壓縮沉澱 5 天，今日攻上漲停($161.5)即刻突破母K高點($152.50)"
             }
         ]
     },
-    "9910.TW": {
-        "ticker": "9910.TW",
-        "name": "豐泰",
-        "base_date": "2026-12-29",
-        "today_close": 57.8,
-        "est_limit_up": 63.5,
+    "8234.TWO": {
+        "ticker": "8234.TWO",
+        "name": "8234.TWO",
+        "base_date": "2026-12-30",
+        "today_close": 83.3,
+        "est_limit_up": 91.6,
         "resonance_tag": "📦【S4 母子線壓縮】",
         "rank_weight": 10,
-        "stop_loss": 60.32,
+        "stop_loss": 87.02,
         "strategies": [
             {
                 "id": "S4",
                 "name": "S4_母子壓縮",
-                "label": "S4母子線(7d)",
-                "stop_loss": 60.32,
-                "reason": "母K壓縮沉澱 7 天，今日攻上漲停($63.5)即刻突破母K高點($58.60)"
+                "label": "S4母子線(6d)",
+                "stop_loss": 87.02,
+                "reason": "母K壓縮沉澱 6 天，今日攻上漲停($91.6)即刻突破母K高點($82.90)"
             }
         ]
     },
     "9921.TW": {
         "ticker": "9921.TW",
         "name": "巨大",
-        "base_date": "2026-12-29",
-        "today_close": 92.7,
-        "est_limit_up": 101.5,
+        "base_date": "2026-12-30",
+        "today_close": 91.0,
+        "est_limit_up": 100.0,
         "resonance_tag": "📦【S4 母子線壓縮】",
         "rank_weight": 10,
-        "stop_loss": 96.42,
+        "stop_loss": 95.0,
         "strategies": [
             {
                 "id": "S4",
                 "name": "S4_母子壓縮",
-                "label": "S4母子線(4d)",
-                "stop_loss": 96.42,
-                "reason": "母K壓縮沉澱 4 天，今日攻上漲停($101.5)即刻突破母K高點($98.10)"
+                "label": "S4母子線(5d)",
+                "stop_loss": 95.0,
+                "reason": "母K壓縮沉澱 5 天，今日攻上漲停($100.0)即刻突破母K高點($98.10)"
             }
         ]
     }

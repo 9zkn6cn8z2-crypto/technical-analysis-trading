@@ -1,42 +1,9 @@
 {
-  "date": "2026-12-30",
+  "date": "2026-12-31",
   "regime": "REBOUND",
   "scan_1320": {
     "updated_at": "13:20:04",
     "non_limit_up": [],
-    "limit_up": [
-      {
-        "ticker": "2480.TW",
-        "code": "2480",
-        "name": "敦陽科",
-        "strategies": [
-          "S2"
-        ],
-        "resonance_tag": "【S2_絕對淨空】",
-        "price": 232.5,
-        "pct": 9.93,
-        "stop_loss": 220.88,
-        "is_limit_up": true
-      }
-    ]
-  },
-  "confirm_1332": {
-    "updated_at": "13:32:03",
-    "non_limit_up": [],
-    "limit_up": [
-      {
-        "ticker": "2480.TW",
-        "code": "2480",
-        "name": "敦陽科",
-        "strategies": [
-          "S2"
-        ],
-        "resonance_tag": "【S2_絕對淨空】",
-        "price": 232.5,
-        "pct": 9.93,
-        "stop_loss": 220.88,
-        "is_limit_up": true
-      }
-    ]
+    "limit_up": []
   }
 }
